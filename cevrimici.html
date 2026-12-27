@@ -15,7 +15,8 @@ button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:14px;font-weight:700;cursor:pointer;background:#fff;padding:6px 16px;touch-action:manipulation}
 button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
-input,select{width:100%;min-height:50px;border:2px solid #1d163333;border-radius:14px;padding:4px 12px;background:#fff;font-size:18px}
+textarea{font:inherit;resize:vertical;padding:8px 12px!important}
+input,select,textarea{width:100%;min-height:50px;border:2px solid #1d163333;border-radius:14px;padding:4px 12px;background:#fff;font-size:18px}
 label{display:block;font-weight:700}
 .go{background:var(--ink);color:#fff;font-size:21px;font-weight:800;min-height:58px;box-shadow:0 5px 0 #0003}
 .panel{background:#fff;border-radius:20px;padding:16px}.mid{text-align:center}.sm{font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 130px}
@@ -28,7 +29,7 @@ label{display:block;font-weight:700}
 #room{max-width:1280px;margin:auto;padding:14px 16px 28px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
 #top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#top b{font-size:24px;flex:1}#top button{background:#fff7;min-height:44px}
 #side{display:grid;gap:8px}
-.p,.panel,button,input,select{color:var(--ink)}.go,.pick .on{color:#fff}
+.p,.panel,button,input,select,textarea{color:var(--ink)}.go,.pick .on{color:#fff}
 .p{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 12px;min-height:60px}
 .p svg{width:42px;flex:none}.p span{flex:1;line-height:1.15;overflow-wrap:anywhere}.p small{display:block;font-size:14px;font-weight:500}.p.on{background:var(--ink);color:#fff}.p.off{opacity:.45}.p button{color:var(--ink);min-height:36px;padding:2px 10px;font-size:14px;background:#1d163314}
 #main{display:flex;flex-direction:column;gap:14px;max-width:840px;width:100%;margin-inline:auto}
@@ -1173,8 +1174,8 @@ const GEN=Object.keys(REST);
 const ASK={fut:'Bu futbolcu kim?',efs:'Bu futbolcu kim?',kad:'Bu ünlü kim?',rap:'Bu rapçi kim?',thm:'Bu sanatçı kim?',lol:'Bu şampiyon kim?',oto:'Bu hangi model?'};
 const ART={fut:'gs',efs:'gs',mut:'gp',mix:'gp',own:'gp',kad:'gk',rap:'gr',thm:'gb',lol:'gl',oto:'go'};
 const POS={gs:[104,166,194],gp:[83,142,166],gk:[83,142,166],gr:[64,130,152],gb:[64,162,184],gl:[83,142,166],go:[64,146,167]};
-const CG={'mut': '#0f6075', 'kad': '#8a1f55', 'rap': '#3a3d44', 'thm': '#74451f', 'lol': '#1b2c50', 'oto': '#4a5058', 'fut': '#12663a', 'efs': '#12663a'};
-const DUR={guess:45,zarf:40,sold:8};
+const CG={'mut': '#0f6075', 'kad': '#8a1f55', 'rap': '#3a3d44', 'thm': '#74451f', 'lol': '#1b2c50', 'oto': '#4a5058', 'fut': '#12663a', 'efs': '#12663a', 'own': '#5b2a6e', 'mix': '#9a3a16'};
+const DUR={guess:45,zarf:40,sold:8,know:30};
 const clean=(t,n)=>String(t??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k));sessionStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let me=ls('og-ben');if(typeof me!=='string'){me=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');ls('og-ben',me)}
@@ -1182,7 +1183,7 @@ let me=ls('og-ben');if(typeof me!=='string'){me=[...crypto.getRandomValues(new U
 /* ---------- ODA SAHİBİ: bütün kurallar burada işler, herkese yalnızca görmesi gereken gider ---------- */
 let R=null;const conns={},seen={};
 let want=/mezat/.test(location.search)?'mezat':'kelime';
-const newRoom=(code,name)=>({code,phase:'lobby',game:want,pl:[],used:[],useen:{},dl:0,set:{cat:'Karışık',sec:20,mode:'hiz',mcat:'mix',num:10,start:20,msec:10,val:'1'},host:me,hn:name});
+const newRoom=(code,name)=>({code,phase:'lobby',game:want,pl:[],used:[],useen:{},dl:0,set:{cat:'Karışık',sec:20,mode:'kl',mcat:'mix',num:10,start:20,msec:10,val:'0',lim:0},own:[],host:me,hn:name});
 const pl=id=>R.pl.find(p=>p.id===id),live=()=>R.r.filter(i=>pl(i)?.on),timer=s=>{R.dl=s?Date.now()+s*1000:0;R.dur=s||0};
 const enter=(id,name)=>{let p=pl(id);if(p){p.on=true;p.name=name||p.name;return p}
   if(R.pl.length>=8)return null;const used=R.pl.map(x=>x.c),c=[0,1,2,3,4,5,6,7].find(x=>!used.includes(x));let n=name||'Oyuncu',k=2;while(R.pl.some(x=>x.name===n))n=(name||'Oyuncu').slice(0,12)+' '+k++;
@@ -1202,55 +1203,66 @@ const tallyUp=()=>{const q=count();R.q=q;if(q.skip){R.phase='skipped';timer(0)}e
 const right=g=>{const a=norm(g),b=norm(R.wa),ok=t=>a===t||(t.length>=5&&dist(a,t)<=1),l=KISI.includes(R.k)?norm(R.wa.split(' ').pop()):'';return!!a&&a!==norm(R.wb)&&(ok(b)||(l.length>3&&ok(l)))};
 const guess=t=>{R.g=t;R.ok=right(t);award(R.ok);R.phase='end';timer(0)};
 // --- Büyük Mezat
-const pickM=(c,n)=>{const all=P[c][4],s=R.useen[c]||[],r=shuf(all.filter(x=>!s.includes(x))).slice(0,n);if(r.length<n){r.push(...shuf(all.filter(x=>!r.includes(x))).slice(0,n-r.length));R.useen[c]=[...r]}else R.useen[c]=[...s,...r];return r.map(x=>{const h=INFO[c+x];return{n:x,g:c,k:[rnd(h.length)],s:0,o:'',c:0,v:1+rnd(10)}})};
-const startM=()=>{const n=+R.set.num,c=R.set.mcat;let f=[];if(c==='mix'){const q={};for(let i=0;i<n;i++){const g=GEN[i%GEN.length];q[g]=(q[g]||0)+1}f=shuf(shuf([...GEN]).flatMap(g=>q[g]?pickM(g,q[g]):[]))}else f=pickM(c,n);
+const mkF=(n,g,x)=>({n,g,x,k:x.length?[rnd(x.length)]:[],s:0,o:'',c:0,v:1+rnd(10)});
+const pickM=(c,n)=>{const all=P[c][4],s=R.useen[c]||[],r=shuf(all.filter(x=>!s.includes(x))).slice(0,n);if(r.length<n){r.push(...shuf(all.filter(x=>!r.includes(x))).slice(0,n-r.length));R.useen[c]=[...r]}else R.useen[c]=[...s,...r];return r.map(x=>mkF(x,c,INFO[c+x]))};
+const startM=()=>{const n=+R.set.num,c=R.set.mcat;let f=[];if(c==='mix'){const q={};for(let i=0;i<n;i++){const g=GEN[i%GEN.length];q[g]=(q[g]||0)+1}f=shuf(shuf([...GEN]).flatMap(g=>q[g]?pickM(g,q[g]):[]))}else if(c==='own')f=shuf(R.own.map(l=>{const[a,...b]=l.split('|'),t=b.join('|').trim();return mkF(a.trim(),'own',t?[t]:[])}));else f=pickM(c,n);
   R.r=R.pl.filter(p=>p.on).map(p=>p.id);R.f=f;R.cur=-1;R.st=+R.set.start;R.win=null;nextM()};
-const left=i=>R.st-R.f.reduce((a,f)=>a+(f.s===1&&f.o===i?f.c:0),0),worth=i=>left(i)+R.f.reduce((a,f)=>a+(f.s===1&&f.o===i?f.v:0),0),maxL=()=>Math.max(0,...live().map(left));
+const left=i=>R.st-R.f.reduce((a,f)=>a+(f.s===1&&f.o===i?f.c:0),0),worth=i=>left(i)+R.f.reduce((a,f)=>a+(f.s===1&&f.o===i?f.v:0),0),capM=i=>+R.set.lim&&R.f.filter(f=>f.s===1&&f.o===i).length>=+R.set.lim?0:left(i),maxL=()=>Math.max(0,...live().map(capM));
 const nextM=()=>{R.cur++;R.bid=0;R.lead='';R.env={};R.msg='';
   if(R.cur>=R.f.length||maxL()<1){R.phase='mend';timer(0);if(R.set.val==='1'){const b=Math.max(...R.r.map(worth));R.win=R.r.filter(i=>worth(i)===b);R.win.forEach(i=>{const p=pl(i);if(p)p.pts+=2})}return}
-  R.phase='bid';if(R.set.mode==='dus'){R.bid=maxL();timer(1.5)}else timer(R.set.mode==='zarf'?DUR.zarf:+R.set.msec+5)};
+  R.phase='bid';if(R.set.mode==='dus'){R.bid=maxL();timer(1.5)}else timer(R.set.mode==='zarf'?DUR.zarf:R.set.mode==='hiz'?+R.set.msec+5:0)};
+const open3=()=>['kl','bil','sur'].includes(R.set.mode);
 const sold=(i,c,note='')=>{const f=R.f[R.cur];if(i){f.s=1;f.o=i;f.c=c}else f.s=2;R.lead=i;R.bid=i?c:0;R.msg=(i?`${pl(i)?.name}, ${c} TL’ye aldı.`:'Kimse almadı.')+(R.set.val==='1'?` Gizli değeri ${f.v} TL.`:'')+note;R.phase='sold';timer(DUR.sold)};
+const hammer=()=>{if(!R.lead)return sold('',0);const f=R.f[R.cur];if(R.set.mode==='bil'&&f.x.length){R.phase='know';timer(DUR.know)}else sold(R.lead,R.bid)};
+const knows=t=>{const n=R.f[R.cur].n,a=norm(t),ok=x=>a===x||(x.length>=5&&dist(a,x)<=1),l=norm(n.split(' ').pop());return!!a&&(ok(norm(n))||(l.length>3&&ok(l)))};
+const know=t=>{const f=R.f[R.cur],ok=knows(t),full=R.bid;sold(R.lead,ok?Math.floor(full/2):full);f.p=full;f.t=t;f.ok=ok;kmsg(f)};
+const kmsg=f=>{const n=pl(f.o)?.name;R.bid=f.c;R.msg=`${f.t?`${n}: “${f.t}”. `:`${n} tahmin yapmadı. `}${f.ok?`Bildi! ${f.p} TL yerine ${f.c} TL ödedi.`:`Bilemedi, ${f.c} TL ödedi.`}`+(R.set.val==='1'?` Gizli değeri ${f.v} TL.`:'')};
 const openEnv=()=>{const e=Object.entries(R.env).filter(x=>x[1]>0),b=Math.max(0,...e.map(x=>x[1])),t=e.filter(x=>x[1]===b),note=e.length?` Zarflar: ${R.r.map(i=>`${pl(i)?.name}: ${R.env[i]||'pas'}`).join(', ')}.${t.length>1?' Beraberlik kurayla çözüldü.':''}`:'';b?sold(t[rnd(t.length)][0],b,note):sold('',0)};
 // --- süre dolunca
-const onTime=()=>{if(R.phase==='talk')say(R.r[R.t],'');else if(R.phase==='guess')guess('');else if(R.phase==='sold')nextM();
+const onTime=()=>{if(R.phase==='talk')say(R.r[R.t],'');else if(R.phase==='guess')guess('');else if(R.phase==='sold')nextM();else if(R.phase==='know')know('');
   else if(R.phase==='bid'){if(R.set.mode==='zarf')openEnv();else if(R.set.mode==='hiz')R.lead?sold(R.lead,R.bid):sold('',0);else{R.bid-=Math.max(1,Math.ceil(R.st/20));R.bid<1?sold('',0):timer(1.5)}}};
 const settle=()=>{if(!R.r)return;const l=live(); // herkes tamamsa beklemeden ilerle
+  if(R.phase==='know'&&!pl(R.lead)?.on)know('');
   if(R.phase==='word'&&l.length&&l.every(i=>R.ready[i]))talk();else if(R.phase==='vote'&&l.length&&l.every(i=>R.v[i]))tallyUp();
-  else if(R.phase==='talk'&&!pl(R.r[R.t])?.on)say(R.r[R.t],'');else if(R.phase==='bid'&&R.set.mode==='zarf'&&l.length&&l.every(i=>i in R.env||left(i)<1))openEnv()};
-const OPT={cat:['Karışık',...CAT],sec:[15,20,30,45,60],mode:['hiz','zarf','dus'],mcat:['mix',...GEN],num:[5,10,15,20],start:[10,20,50,100],msec:[6,10,15],val:['1','0']};
+  else if(R.phase==='talk'&&!pl(R.r[R.t])?.on)say(R.r[R.t],'');else if(R.phase==='bid'&&R.set.mode==='zarf'&&l.length&&l.every(i=>i in R.env||capM(i)<1))openEnv()};
+const OPT={cat:['Karışık',...CAT],sec:[15,20,30,45,60],mode:['kl','hiz','zarf','dus','bil','sur'],mcat:['mix',...GEN,'own'],lim:[0,5,7,11],num:[5,10,15,20],start:[10,20,50,100],msec:[6,10,15],val:['1','0']};
 const act=(id,m)=>{if(!R||!m||typeof m!=='object')return;const host=id===R.host,inR=R.r?.includes(id),a=m.a;let err='';
   if(host){
-    if(a==='set'&&R.phase==='lobby'&&OPT[m.k]?.map(String).includes(String(m.v)))R.set[m.k]=String(m.v);
+    if(a==='set'&&R.phase==='lobby'&&OPT[m.k]?.map(String).includes(String(m.v))){R.set[m.k]=String(m.v);if(m.k==='mode')R.set.val=['kl','bil'].includes(m.v)?'0':'1'}
+    else if(a==='own'&&R.phase==='lobby'&&Array.isArray(m.v))R.own=m.v.slice(0,100).map(x=>clean(x,80)).filter(x=>x.split('|')[0].trim());
     else if(a==='game'&&R.phase==='lobby'&&['kelime','mezat'].includes(m.v))R.game=m.v;
-    else if(a==='start'&&['lobby','end','mend'].includes(R.phase)){const n=R.pl.filter(p=>p.on).length,need=R.game==='kelime'?3:2;if(n<need)err=`Bu oyun için en az ${need} kişi gerekiyor.`;else R.game==='kelime'?dealWord():startM()}
+    else if(a==='start'&&['lobby','end','mend'].includes(R.phase)){const n=R.pl.filter(p=>p.on).length,need=R.game==='kelime'?3:2;if(n<need)err=`Bu oyun için en az ${need} kişi gerekiyor.`;else if(R.game==='mezat'&&R.set.mcat==='own'&&R.own.length<2)err='Kendi listene en az iki isim yaz.';else R.game==='kelime'?dealWord():startM()}
     else if(a==='lobby'||a==='sw'){if(a==='sw')R.game=R.game==='kelime'?'mezat':'kelime';R.phase='lobby';R.r=null;timer(0);R.pl=R.pl.filter(p=>p.on)}
     else if(a==='kick'&&m.v!==R.host&&R.phase==='lobby'){conns[m.v]?.send({t:'kick'});R.pl=R.pl.filter(p=>p.id!==m.v)}
     else if(a==='more'&&R.phase==='skipped'){R.more++;R.r.push(R.r.shift());talk()}
     else if(a==='give'&&R.phase==='skipped'){R.gave=true;R.phase='end'}
     else if(a==='flip'&&R.phase==='end'&&R.g&&!R.gave){award(R.ok,-1);R.ok=!R.ok;award(R.ok)}
-    else if(a==='force'){if(R.phase==='word')talk();else if(R.phase==='vote')tallyUp();else if(R.phase==='sold')nextM();else if(R.phase==='talk')say(R.r[R.t],'')}
+    else if(a==='kflip'&&R.phase==='sold'&&R.f[R.cur].t){const f=R.f[R.cur];f.ok=!f.ok;f.c=f.ok?Math.floor(f.p/2):f.p;kmsg(f);timer(DUR.sold)}
+    else if(a==='crown'&&R.phase==='mend'&&R.set.val!=='1'&&R.r.includes(m.v)){if(R.win)R.win.forEach(i=>{const p=pl(i);if(p)p.pts-=2});R.win=[m.v];const p=pl(m.v);if(p)p.pts+=2}
+    else if(a==='force'){if(R.phase==='word')talk();else if(R.phase==='vote')tallyUp();else if(R.phase==='sold')nextM();else if(R.phase==='know')know('');else if(R.phase==='bid'&&open3())hammer();else if(R.phase==='talk')say(R.r[R.t],'')}
   }
   if(inR){
     if(a==='ready'&&R.phase==='word')R.ready[id]=1;
     else if(a==='say'&&R.phase==='talk'&&R.r[R.t]===id){const t=clean(m.v,30),w=norm(id===R.odd?R.wb:R.wa);if(!norm(t))err='Bir söz yaz.';else if(norm(t).includes(w))err='Kelimenin kendisini yazamazsın.';else say(id,t)}
     else if(a==='vote'&&R.phase==='vote'&&!R.v[id]&&(m.v==='skip'||(R.r.includes(m.v)&&m.v!==id)))R.v[id]=m.v;
     else if(a==='guess'&&R.phase==='guess'&&id===R.odd)guess(clean(m.v,30));
-    else if(a==='hint'&&R.phase==='bid'){const f=R.f[R.cur],i=+m.v;if(INFO[f.g+f.n][i]&&!f.k.includes(i))f.k.push(i)}
-    else if(a==='bid'&&R.phase==='bid'&&R.set.mode==='hiz'){const v=+m.v;if(Number.isInteger(v)&&v>R.bid&&v<=left(id)&&R.lead!==id){R.bid=v;R.lead=id;timer(+R.set.msec)}else if(v<=R.bid)err='Biri senden önce artırdı.'}
-    else if(a==='env'&&R.phase==='bid'&&R.set.mode==='zarf'&&!(id in R.env)){const v=+m.v;if(Number.isInteger(v)&&v>=0&&v<=left(id))R.env[id]=v}
-    else if(a==='take'&&R.phase==='bid'&&R.set.mode==='dus'&&left(id)>=R.bid)sold(id,R.bid);
+    else if(a==='hint'&&R.phase==='bid'){const f=R.f[R.cur],i=+m.v;if(f.x[i]&&!f.k.includes(i))f.k.push(i)}
+    else if(a==='bid'&&R.phase==='bid'&&(R.set.mode==='hiz'||open3())){const v=+m.v;if(Number.isInteger(v)&&v>R.bid&&v<=capM(id)&&R.lead!==id){R.bid=v;R.lead=id;if(R.set.mode==='hiz')timer(+R.set.msec)}else if(v<=R.bid)err='Biri senden önce artırdı.'}
+    else if(a==='env'&&R.phase==='bid'&&R.set.mode==='zarf'&&!(id in R.env)){const v=+m.v;if(Number.isInteger(v)&&v>=0&&v<=capM(id))R.env[id]=v}
+    else if(a==='know'&&R.phase==='know'&&id===R.lead)know(clean(m.v,40));
+    else if(a==='take'&&R.phase==='bid'&&R.set.mode==='dus'&&capM(id)>=R.bid)sold(id,R.bid);
   }
   settle();cast();if(err)to(id,{t:'err',v:err})};
-const hintOf=(f,i)=>{const t=INFO[f.g+f.n][i],L=LAB[f.g];return L.length?[L[i],t]:t.split('=')};
-const view=id=>{const v={code:R.code,host:id===R.host,me:id,phase:R.phase,game:R.game,set:R.set,left:R.dl?Math.max(0,R.dl-Date.now()):0,dur:R.dur*1000,in:!!R.r?.includes(id),
+const hintOf=(f,i)=>{const t=f.x[i],L=LAB[f.g];return L.length?[L[i],t]:t.split('=')};
+const view=id=>{const v={own:id===R.host?R.own:0,kt:R.f?.[R.cur]?.t||'',code:R.code,host:id===R.host,me:id,phase:R.phase,game:R.game,set:R.set,left:R.dl?Math.max(0,R.dl-Date.now()):0,dur:R.dur*1000,in:!!R.r?.includes(id),
     pl:R.pl.map(p=>({id:p.id,name:p.name,c:p.c,on:p.on,pts:p.pts,h:p.id===R.host,in:!R.r||R.r.includes(p.id)}))},ph=R.phase;
   if(R.r&&R.game==='kelime'&&ph!=='lobby'){v.r=R.r;v.word=!v.in?'':id===R.odd?R.wb:R.wa;v.said=R.said;v.more=R.more;
     if(ph==='word')v.done=Object.keys(R.ready);if(ph==='talk')v.turn=R.r[R.t];if(ph==='vote'){v.done=Object.keys(R.v);v.my=R.v[id]||''}
     if(['skipped','guess','end'].includes(ph))v.q=R.q;if(ph==='guess'||ph==='end')v.odd=R.odd;if(ph==='end')Object.assign(v,{wa:R.wa,wb:R.wb,g:R.g,ok:R.ok,gave:R.gave})
     if(ph==='guess'&&id===R.odd)v.word=R.wb}
-  if(R.r&&R.game==='mezat'&&ph!=='lobby'){const f=R.f[R.cur],show=ph!=='bid';v.r=R.r;v.tot=R.f.length;v.cur=R.cur;v.msg=R.msg;
-    v.m=Object.fromEntries(R.r.map(i=>[i,{l:left(i),w:R.set.val==='1'?worth(i):null,got:R.f.filter(x=>x.s===1&&x.o===i).map(x=>[x.n,x.c,R.set.val==='1'?x.v:null])}]));
-    if(ph==='mend')v.win=R.win;else Object.assign(v,{g:f.g,name:show?f.n:'',bid:R.bid,lead:R.lead,hi:INFO[f.g+f.n].map((_,i)=>{const[a,b]=hintOf(f,i);return[a,show||f.k.includes(i)?b:null]}),done:R.set.mode==='zarf'?Object.keys(R.env):[]})}
+  if(R.r&&R.game==='mezat'&&ph!=='lobby'){const f=R.f[R.cur],show=ph==='sold'||ph==='mend'||(ph==='bid'&&!f?.x.length);v.r=R.r;v.tot=R.f.length;v.cur=R.cur;v.msg=R.msg;
+    v.m=Object.fromEntries(R.r.map(i=>[i,{l:left(i),cap:capM(i),w:R.set.val==='1'?worth(i):null,got:R.f.filter(x=>x.s===1&&x.o===i).map(x=>[x.n,x.c,R.set.val==='1'?x.v:null])}]));
+    if(ph==='mend')v.win=R.win;else Object.assign(v,{g:f.g,name:show?f.n:'',bid:R.bid,lead:R.lead,hi:f.x.map((_,i)=>{const[a,b]=hintOf(f,i);return[a,show||f.k.includes(i)?b:null]}),done:R.set.mode==='zarf'?Object.keys(R.env):[]})}
   return v};
 const to=(id,m)=>{if(id===me)recv(m);else{const c=conns[id];if(c?.open)try{c.send(m)}catch(e){}}};
 const cast=()=>{ls('og-oda',R);for(const p of R.pl)if(p.on)to(p.id,{t:'v',v:view(p.id)})};
@@ -1270,7 +1282,7 @@ const quit=t=>{mode='';joined=false;clearTimeout(tryT);try{peer?.destroy()}catch
 const mkCode=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(x=>'ABCDEFGHJKLMNPRSTUVYZ'[x%21]).join('');
 const NET='Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.';
 const hostRoom=old=>{mode='host';busy(true);note(old?'Odan geri açılıyor…':'Oda kuruluyor…');code=old?old.code:mkCode();let n=0;
-  const open=()=>{peer=new Peer(PRE+code,CFG);peer.on('open',()=>{if(!R){R=old||newRoom(code,name);if(old)R.pl.forEach(p=>{p.on=p.id===me;});enter(me,name)}ls('og-gir',{m:'host',name});joined=true;note('');busy(false);cast()});
+  const open=()=>{peer=new Peer(PRE+code,CFG);peer.on('open',()=>{if(!R){R=old||newRoom(code,name);R.own=R.own||[];R.set.lim=R.set.lim||0;if(old)R.pl.forEach(p=>{p.on=p.id===me;});enter(me,name)}ls('og-gir',{m:'host',name});joined=true;note('');busy(false);cast()});
     peer.on('connection',accept);peer.on('disconnected',()=>{const q=peer;setTimeout(()=>{if(q===peer&&q&&!q.destroyed)q.reconnect()},1500)});
     peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();if(old&&n++<30)setTimeout(()=>mode==='host'&&open(),2000);else if(!old){code=mkCode();open()}else quit('Odan geri açılamadı. Yeni oda kur.')}else if(!joined)quit(NET)})};open()};
 const joinRoom=(c,again)=>{mode='join';code=c;busy(true);if(!again)note('Odaya bağlanılıyor…');clearTimeout(tryT);try{peer?.destroy()}catch(e){}
@@ -1287,10 +1299,11 @@ const recv=m=>{if(!m)return;if(m.t==='v'){V=m.v;vEnd=V.left?performance.now()+V.
 /* ---------- EKRAN: yalnızca değişen bölge yenilenir ---------- */
 const cache={},draft={};
 const put=(id,h)=>{if(cache[id]===h&&$(id).dataset.k==='1')return;const e=$(id),f=e.contains(document.activeElement)?document.activeElement:null,fi=f?.id,s=f?.selectionStart;cache[id]=h;e.dataset.k='1';e.innerHTML=h;
-  e.querySelectorAll('input[id]').forEach(i=>{if(draft[i.id])i.value=draft[i.id]});if(fi&&$(fi)){$(fi).focus({preventScroll:true});try{$(fi).setSelectionRange(s,s)}catch(x){}}};
+  e.querySelectorAll('input[id],textarea[id]').forEach(i=>{if(draft[i.id])i.value=draft[i.id]});if(fi&&$(fi)){$(fi).focus({preventScroll:true});try{$(fi).setSelectionRange(s,s)}catch(x){}}};
 let ac;const beep=(f,d=.12)=>{try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
 const btn=(a,t,c='',v='',x='')=>`<button data-a="${a}" ${v!==''?`data-v="${esc(v)}"`:''} class="${c}" ${x}>${t}</button>`;
-const MODE={hiz:'Süreli mezat',zarf:'Kapalı zarf',dus:'Düşen fiyat'};
+const MODE={kl:'Klasik',hiz:'Süreli mezat',zarf:'Kapalı zarf',dus:'Düşen fiyat',bil:'Bilene yarısı',sur:'Sürpriz değer'};
+const MTXT={kl:'Herkes kendi ekranından artırır. Oda sahibi “Sattım!” deyince önde olan alır.',hiz:'Her teklif süreyi başa alır. Süre bitince önde olan alır.',zarf:'Herkes gizlice tek teklif yazar. En yüksek zarf alır.',dus:'Fiyat yukarıdan iner. İlk “Benim!” diyen alır.',bil:'Alan kişi ismi tahmin eder. Bilirse ödediğinin yarısı geri gelir.',sur:'Her ismin 1–10 TL gizli değeri var. Sonda en zengin kazanır.'};
 const sel=(k,t,o)=>`<label>${t}<select data-s="${k}" id="s-${k}" ${V.host?'':'disabled'}>${o.map(([v,n])=>`<option value="${esc(v)}" ${String(V.set[k])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
 let prev='';
 function render(){
@@ -1305,8 +1318,8 @@ function render(){
   if(ph==='lobby'){const n=v.pl.filter(p=>p.on).length,need=v.game==='kelime'?3:2;
     a=`<div class="panel mid"><p>Oda kodu</p><p class="word" style="letter-spacing:.1em">${v.code}</p><p>Linki arkadaşlarına gönder, açıp adlarını yazınca buraya düşerler.</p></div>`;
     b=`<div class="panel"><div class="seg">${[['kelime','Farklı Kelime'],['mezat','Büyük Mezat']].map(([k,q])=>`<button data-a="game" data-v="${k}" aria-pressed="${v.game===k}">${q}</button>`).join('')}</div>
-    ${host?'':'<p style="margin-top:10px"><b>Oyunu ve ayarları yalnızca oda sahibi seçebilir.</b></p>'}<p style="margin-top:12px">${v.game==='kelime'?'Herkese aynı kelime gelir, birine başka. Sırayla birer söz yazın, sonra gizlice oylayıp farklı kişiyi bulun.':v.set.mode==='hiz'?'Herkes kendi ekranından artırır, her teklif süreyi başa alır. Süre bitince önde olan alır.':v.set.mode==='zarf'?'Herkes gizlice tek teklif yazar. En yüksek zarf alır.':'Fiyat yukarıdan iner. İlk “Benim!” diyen alır.'}</p>
-    <div class="set">${v.game==='kelime'?sel('cat','Kelimeler',OPT.cat.map(x=>[x,x]))+sel('sec','Söz süresi',OPT.sec.map(x=>[x,x+' saniye'])):sel('mode','Oyun türü',Object.entries(MODE))+sel('mcat','Kategori',[['mix','Karışık'],...GEN.map(k=>[k,P[k][0]])])+sel('num','İsim sayısı',OPT.num.map(x=>[x,x]))+sel('start','Kişi başı para',OPT.start.map(x=>[x,x+' TL']))+(v.set.mode==='hiz'?sel('msec','Teklif süresi',OPT.msec.map(x=>[x,x+' saniye'])):'')+sel('val','Kazanan',[['1','Gizli değerle belirlensin'],['0','Kendimiz seçeriz']])}</div></div>`;
+    ${host?'':'<p style="margin-top:10px"><b>Oyunu ve ayarları yalnızca oda sahibi seçebilir.</b></p>'}<p style="margin-top:12px">${v.game==='kelime'?'Herkese aynı kelime gelir, birine başka. Sırayla birer söz yazın, sonra gizlice oylayıp farklı kişiyi bulun.':MTXT[v.set.mode]}</p>
+    <div class="set">${v.game==='kelime'?sel('cat','Kelimeler',OPT.cat.map(x=>[x,x]))+sel('sec','Söz süresi',OPT.sec.map(x=>[x,x+' saniye'])):sel('mode','Oyun türü',Object.entries(MODE))+sel('mcat','Kategori',[['mix','Karışık'],...GEN.map(k=>[k,P[k][0]]),['own','Kendi listem']])+(v.set.mcat==='own'?'':sel('num','İsim sayısı',OPT.num.map(x=>[x,x])))+sel('lim','Kişi başı en fazla',[[0,'Sınırsız'],[5,'5 adet'],[7,'7 adet'],[11,'11 adet']])+sel('start','Kişi başı para',OPT.start.map(x=>[x,x+' TL']))+(v.set.mode==='hiz'?sel('msec','Teklif süresi',OPT.msec.map(x=>[x,x+' saniye'])):'')+(v.set.mode==='sur'?'':sel('val','Kazanan',[['0','Kendimiz seçeriz'],['1','Gizli değerle belirlensin']]))}</div>${v.game==='mezat'&&v.set.mcat==='own'?(host?`<label style="margin-top:12px">Kendi listeniz (her satıra bir isim; gizlemek için: isim | ipucu)<textarea id="i-own" rows="6">${esc(v.own.join('\n'))}</textarea></label>`:'<p style="margin-top:10px">İsimleri oda sahibi yazıyor.</p>'):''}</div>`;
     c=host?`<button class="go" data-a="start" style="width:100%" ${n<need?'disabled':''}>${n<need?`En az ${need} kişi gerekiyor, şu an ${n}`:'Oyunu başlat'}</button>`:'<p class="mid"><b>Oda sahibinin oyunu başlatması bekleniyor.</b></p>'}
   else if(ph==='word'){a=wait?'':`<div class="mid"><p>Senin kelimen</p><p class="word">${esc(v.word)}</p></div>`;b=wait?'':F(v.me,'open','big');const ok=v.done.includes(v.me);c=wait?'':ok?'<p class="mid"><b>Diğerleri bekleniyor.</b></p>':'<p class="mid" style="margin-bottom:10px">Kimseye söyleme. Seninki farklı olan da olabilir!</p>'+btn('ready','Kelimemi gördüm','go','','style="width:100%"');d=host?btn('force','Beklemeden başlat','sm'):''}
   else if(ph==='talk'){const my=v.turn===v.me;a=`<div class="mid">${F(v.turn,'open','med')}<h1>${my?'Sıra sende!':`Sıra: ${N(v.turn)}`}</h1>${wait?'':`<p>Senin kelimen: <b>${esc(v.word)}</b></p>`}</div>`;b=list();c=my?'<form class="panel row" data-f="say"><input id="i-say" maxlength="30" autocomplete="off" placeholder="Kelimenle ilgili tek bir söz" aria-label="Sözün" style="flex:3 1 200px"><button class="go">Söyle</button></form>':'';d=host&&!my?btn('force','Bu kişiyi atla','sm'):''}
@@ -1314,37 +1327,39 @@ function render(){
   else if(ph==='skipped'){a='<div class="mid"><h1>Oylama geçildi</h1><p>Kimse seçilmedi, puan yok. Kelimeler aynı kalıyor.</p></div>';b=votes();c=host?`<div class="row">${btn('more','Bir söz turu daha','go')}${btn('give','Turu bitir, farklı kişiyi göster')}</div>`:'<p class="mid"><b>Oda sahibi karar veriyor.</b></p>'}
   else if(ph==='guess'){const my=v.odd===v.me;a=`<div class="mid">${F(v.odd,'side','med')}<h1>${my?'Yakalandın!':`${N(v.odd)} yakalandı!`}</h1><p>${my?`Diğerlerinin kelimesini bilirsen turu sen kazanırsın. Senin kelimen: <b>${esc(v.word)}</b>`:'Şimdi diğerlerinin kelimesini tahmin ediyor. Bilirse o kazanır.'}</p></div>`;b=list();c=my?'<form class="panel row" data-f="guess"><input id="i-guess" maxlength="30" autocomplete="off" placeholder="Sence kelime ne?" aria-label="Tahminin" style="flex:3 1 200px"><button class="go">Tahminimi söyle</button></form>':''}
   else if(ph==='end'){const caught=v.q.out===v.odd&&!v.gave;a=`<div class="mid">${F(v.odd,caught&&!v.ok?'side':'open','med')}<h1>${v.gave?'Tur bitti':caught?(v.ok?'Kelimeyi bildi!':'Yakalandı!'):'Kandırdı!'}</h1><h2>Farklı kişi: ${N(v.odd)}</h2><p>${v.gave?'Oylama geçildi, kimse puan almadı.':caught?`${v.g?`Tahmini: “${esc(v.g)}”. `:'Tahmin yapmadı. '}${v.ok?'Turu o kazandı: 2 puan.':'Diğer herkes 1 puan kazandı.'}`:'Yakalanmadı ve 2 puan kazandı.'}</p></div><div class="two mid" style="margin-top:12px"><div class="panel"><p class="sm">Ondaki kelime</p><h2>${esc(v.wb)}</h2></div><div class="panel"><p class="sm">Herkesin kelimesi</p><h2>${esc(v.wa)}</h2></div></div>`;b=votes();c=`<div class="row">${next}${host&&v.g&&caught?btn('flip',v.ok?'Tahmini yanlış sayalım':'Tahmini doğru sayalım'):''}</div>`;d=list()}
-  else if(mz&&ph!=='mend'){const l=v.m[v.me]?.l??0,md=v.set.mode,art=$('art').innerHTML;
+  else if(mz&&ph!=='mend'){const l=v.m[v.me]?.l??0,cp=v.m[v.me]?.cap??0,md=v.set.mode,art=$('art').innerHTML;
     a=`<div class="mid"><p>${MODE[md]}, ${v.cur+1}/${v.tot}</p><h1>${v.name?esc(v.name):ASK[v.g]||'Bu ne?'}</h1><div class="hints">${v.hi.map(([x,y],i)=>btn('hint',`<small>${esc(x)}</small>${y===null?'Aç':esc(y)}`,y===null?'':'opn',i,y===null&&!wait?'':'disabled')).join('')}</div></div>`;b=art;
-    c=ph==='sold'?`<p class="mid"><b style="font-size:22px">${esc(v.msg)}</b></p>`:wait?'':md==='hiz'?`<p class="mid" style="margin-bottom:8px"><b>${v.lead?(v.lead===v.me?`Sen öndesin: ${v.bid} TL`:`${N(v.lead)} önde: ${v.bid} TL`):'İlk teklif 1 TL’den başlar'}. Paran: ${l} TL</b></p><div class="bids">${[1,2,5].map(n=>`<button class="fast" data-b="${n}" ${v.lead===v.me||v.bid+n>l?'disabled':''}>+${n}</button>`).join('')}<button class="fast" data-b="x" ${v.lead===v.me||l<=v.bid?'disabled':''}>Hepsi</button><form data-f="add"><input id="i-add" type="number" inputmode="numeric" min="1" placeholder="Kaç TL artırıyorsun?" aria-label="Kaç TL artırıyorsun?"><button class="mine" ${v.lead===v.me||l<=v.bid?'disabled':''}>Artır</button></form></div>`
-      :md==='zarf'?(v.done.includes(v.me)?'<p class="mid"><b>Zarfın kapandı, diğerleri bekleniyor.</b></p>':l<1?'<p class="mid"><b>Paran bitti.</b></p>':`<div class="bids"><form data-f="env"><input id="i-env" type="number" inputmode="numeric" min="0" max="${l}" placeholder="Gizli teklifin (0 = pas), en fazla ${l}" aria-label="Gizli teklifin"><button class="mine">Zarfı kapat</button></form></div>`)
-      :`<button class="huge fast" data-b="take" ${l<v.bid?'disabled':''}>Benim!</button><p class="mid" style="margin-top:8px">Paran: ${l} TL</p>`;
-    if(ph==='sold')c+=host?`<div class="mid" style="margin-top:10px">${btn('force','Sıradaki')}</div>`:'';d=mine(v)}
-  else if(ph==='mend'){const val=v.set.val==='1',o=[...v.r].sort((x,y)=>(v.m[y].w??0)-(v.m[x].w??0));a=`<div class="mid"><h1>${val?`${v.win.map(N).join(' ve ')}${v.win.length>1?' berabere!':' kazandı!'}`:'Mezat bitti'}</h1><p>${val?'Kalan para ile alınanların gizli değeri toplandı. Kazanana 2 puan.':'En iyi listeyi kim kurdu? Aranızda karar verin.'}</p></div>`;
-    b=`<div class="col" style="gap:8px;color:var(--ink)">${o.map(i=>`<div class="p" style="${v.win?.includes(i)?'background:#ffe14a':''}">${F(i)}<span><b>${N(i)}</b><small>${v.m[i].l} TL kaldı</small><div class="got">${v.m[i].got.map(x=>`<span style="flex:0 1 auto">${esc(x[0])} · ${x[1]} TL${x[2]!==null?`, değeri ${x[2]}`:''}</span>`).join('')}</div></span>${val?`<b>${v.m[i].w} TL</b>`:''}</div>`).join('')}</div>`;c=host?`<div class="row">${next}</div>`:next}
+    c=ph==='sold'?`<p class="mid"><b style="font-size:22px">${esc(v.msg)}</b></p>`:wait?'':ph==='know'?(v.lead===v.me?`<p class="mid" style="margin-bottom:8px"><b>${v.bid} TL’ye aldın. İsmi bilirsen yarısı geri gelir!</b></p><div class="bids"><form data-f="know"><input id="i-know" maxlength="40" autocomplete="off" placeholder="Sence kim ya da ne?" aria-label="Tahminin"><button class="mine">Tahmin et</button></form></div>`:`<p class="mid"><b>${N(v.lead)} ${v.bid} TL’ye aldı, ismi tahmin ediyor.</b></p>`):md!=='zarf'&&md!=='dus'?`<p class="mid" style="margin-bottom:8px"><b>${v.lead?(v.lead===v.me?`Sen öndesin: ${v.bid} TL`:`${N(v.lead)} önde: ${v.bid} TL`):'İlk teklif 1 TL’den başlar'}. Paran: ${l} TL</b></p><div class="bids">${[1,2,5].map(n=>`<button class="fast" data-b="${n}" ${v.lead===v.me||v.bid+n>cp?'disabled':''}>+${n}</button>`).join('')}<button class="fast" data-b="x" ${v.lead===v.me||cp<=v.bid?'disabled':''}>Hepsi</button><form data-f="add"><input id="i-add" type="number" inputmode="numeric" min="1" placeholder="Kaç TL artırıyorsun?" aria-label="Kaç TL artırıyorsun?"><button class="mine" ${v.lead===v.me||cp<=v.bid?'disabled':''}>Artır</button></form></div>`
+      :md==='zarf'?(v.done.includes(v.me)?'<p class="mid"><b>Zarfın kapandı, diğerleri bekleniyor.</b></p>':cp<1?'<p class="mid"><b>Artık teklif veremezsin.</b></p>':`<div class="bids"><form data-f="env"><input id="i-env" type="number" inputmode="numeric" min="0" max="${cp}" placeholder="Gizli teklifin (0 = pas), en fazla ${cp}" aria-label="Gizli teklifin"><button class="mine">Zarfı kapat</button></form></div>`)
+      :`<button class="huge fast" data-b="take" ${cp<v.bid?'disabled':''}>Benim!</button><p class="mid" style="margin-top:8px">Paran: ${l} TL</p>`;
+    if(ph==='bid'&&host&&['kl','bil','sur'].includes(md))c+=`<div class="mid" style="margin-top:12px"><button class="go" data-a="force" style="background:#ffe14a;color:var(--ink);width:100%;max-width:620px">${v.lead?'Sattım!':'Alan yok, geç'}</button></div>`;else if(ph==='bid'&&!wait&&['kl','bil','sur'].includes(md))c+='<p class="mid" style="margin-top:8px">Satışı oda sahibi bitirir.</p>';
+    if(ph==='sold')c+=host?`<div class="mid" style="margin-top:10px">${btn('force','Sıradaki')} ${v.kt?btn('kflip','Tahmin kararını değiştir'):''}</div>`:'';d=mine(v)}
+  else if(ph==='mend'){const val=v.set.val==='1',o=[...v.r].sort((x,y)=>(v.m[y].w??0)-(v.m[x].w??0));a=`<div class="mid"><h1>${val?`${v.win.map(N).join(' ve ')}${v.win.length>1?' berabere!':' kazandı!'}`:v.win?`${N(v.win[0])} kazandı!`:'Mezat bitti'}</h1><p>${val?'Kalan para ile alınanların gizli değeri toplandı. Kazanana 2 puan.':v.win?`Oda sahibi ${v.win.map(N).join('')} oyuncusunu kazanan seçti: 2 puan.`:'En iyi listeyi kim kurdu? Aranızda konuşun, kazananı oda sahibi seçsin.'}</p></div>`;
+    b=`<div class="col" style="gap:8px;color:var(--ink)">${o.map(i=>`<div class="p" style="${v.win?.includes(i)?'background:#ffe14a':''}">${F(i)}<span><b>${N(i)}</b><small>${v.m[i].l} TL kaldı</small><div class="got">${v.m[i].got.map(x=>`<span style="flex:0 1 auto">${esc(x[0])} · ${x[1]} TL${x[2]!==null?`, değeri ${x[2]}`:''}</span>`).join('')}</div></span>${val?`<b>${v.m[i].w} TL</b>`:host?btn('crown',v.win?.includes(i)?'Kazanan':'Kazanan yap','',i):''}</div>`).join('')}</div>`;c=host?`<div class="row">${next}</div>`:next}
   if(wait)d='<p class="mid"><b>Oyun sürüyor, bir sonrakinde sen de katılacaksın.</b></p>'+d;
   put('z-a',a);put('z-t',t);put('z-b',b);put('z-c',c);put('z-d',d);
   if(mz&&ph!=='mend'){const s=$('shirt'),k=v.lead?C[who(v.lead).c]:'#fff',ar=ART[v.g],[z,y,yt]=POS[ar],n=s.querySelector('#snum');s.style.setProperty('--k',k);for(const g of Object.keys(POS))s.querySelector('#'+g).style.display=g===ar?'':'none';s.querySelector('#cut').style.display=v.g==='mut'?'':'none';
     n.textContent=v.bid;n.setAttribute('font-size',z*(v.bid>99?.7:1));n.setAttribute('y',y);const T=s.querySelector('#stl'),S=s.querySelector('#sname');T.textContent='TL';T.setAttribute('y',yt);S.style.display=ar==='gs'?'':'none';const w=v.name?v.name.split(' ').pop().toLocaleUpperCase('tr'):'?';S.textContent=w;S.setAttribute('font-size',Math.min(28,210/w.length));for(const e of[n,T,S])e.setAttribute('fill','#1d1633')}
-  const key=ph+(v.turn||'')+(v.cur??'')+(v.lead||'');if(key!==prev){if(v.turn===v.me&&ph==='talk'){beep(880,.25);$('i-say')?.focus()}else if(ph==='guess'&&v.odd===v.me)$('i-guess')?.focus();else if(ph==='sold')beep(200,.25);else if(ph==='bid'&&v.lead)beep(620);prev=key}
+  const key=ph+(v.turn||'')+(v.cur??'')+(v.lead||'');if(key!==prev){if(v.turn===v.me&&ph==='talk'){beep(880,.25);$('i-say')?.focus()}else if(ph==='guess'&&v.odd===v.me)$('i-guess')?.focus();else if(ph==='know'&&v.lead===v.me)$('i-know')?.focus();else if(ph==='sold')beep(200,.25);else if(ph==='bid'&&v.lead)beep(620);prev=key}
   tick()}
 const mine=v=>v.m[v.me]?.got.length?`<div class="panel" style="color:var(--ink)"><h3>Senin aldıkların</h3><div class="got" style="margin-top:8px">${v.m[v.me].got.map(x=>`<span>${esc(x[0])} · ${x[1]} TL${x[2]!==null?`, değeri ${x[2]}`:''}</span>`).join('')}</div></div>`:'';
 let lastS=0;const tick=()=>{const k=$('clock');if(!k||!V)return;const l=Math.max(0,vEnd-performance.now()),s=Math.ceil(l/1000);k.firstChild.style.width=100*l/V.dur+'%';k.className=l<5000&&V.dur>5000?'low':'';$('sec').textContent=V.dur>2000?s:'';if(s!==lastS){lastS=s;if(s>0&&s<=3&&V.dur>5000)beep(700,.08)}};
 setInterval(()=>{hostTick();tick()},100);
 
 /* ---------- DÜĞMELER ---------- */
-const bidNow=b=>{if(b.disabled||!V)return;const k=b.dataset.b;if(k==='take')send({a:'take'});else send({a:'bid',v:k==='x'?V.m[V.me].l:V.bid+ +k})};
+let ownT=0;const bidNow=b=>{if(b.disabled||!V)return;const k=b.dataset.b;if(k==='take')send({a:'take'});else send({a:'bid',v:k==='x'?V.m[V.me].cap:V.bid+ +k})};
 $('room').addEventListener('pointerdown',e=>{const b=e.target.closest('.fast');if(b&&e.button===0){b.dataset.t='1';bidNow(b)}});
 $('room').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('fast')){if(e.detail===0)bidNow(b);return}
   const a=b.dataset.a;if(!a)return;if(a==='quit')return quit();
   if(a==='copy'){const u=location.origin+location.pathname+'#'+V.code;navigator.clipboard?.writeText(u).then(()=>toast('Link kopyalandı, arkadaşlarına gönder.'),()=>toast(u))??toast(u);return}
   if(a==='game'&&!V.host)return toast(`Oyunu oda sahibi seçiyor. ${V.pl.find(p=>p.h)?.name||''} ${b.textContent} düğmesine basmalı.`);
+  if(a==='start'&&$('i-own')){clearTimeout(ownT);send({a:'own',v:$('i-own').value.split('\n')})}
   send({a,v:b.dataset.v})});
 $('room').addEventListener('change',e=>{const s=e.target.dataset.s;if(s)send({a:'set',k:s,v:e.target.value})});
-$('room').addEventListener('input',e=>{if(e.target.id)draft[e.target.id]=e.target.value});
+$('room').addEventListener('input',e=>{if(e.target.id==='i-own'){clearTimeout(ownT);const t=e.target.value;ownT=setTimeout(()=>send({a:'own',v:t.split('\n')}),500)}if(e.target.id)draft[e.target.id]=e.target.value});
 $('room').addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.f,i=e.target.querySelector('input'),t=i.value.trim();if(!t)return i.focus();const n=Number(t);
-  if(k==='add'){const m=V.m[V.me].l-V.bid;if(!Number.isInteger(n)||n<1||n>m)return toast(`1 ile ${m} arasında tam sayı yaz.`);send({a:'bid',v:V.bid+n})}
-  else if(k==='env'){const m=V.m[V.me].l;if(!Number.isInteger(n)||n<0||n>m)return toast(`0 ile ${m} arasında tam sayı yaz.`);send({a:'env',v:n})}else send({a:k,v:t});delete draft[i.id];i.value=''});
+  if(k==='add'){const m=V.m[V.me].cap-V.bid;if(!Number.isInteger(n)||n<1||n>m)return toast(`1 ile ${m} arasında tam sayı yaz.`);send({a:'bid',v:V.bid+n})}
+  else if(k==='env'){const m=V.m[V.me].cap;if(!Number.isInteger(n)||n<0||n>m)return toast(`0 ile ${m} arasında tam sayı yaz.`);send({a:'env',v:n})}else send({a:k,v:t});delete draft[i.id];i.value=''});
 const nick=()=>{name=clean($('nick').value,14);if(!name){note('Önce adını yaz.');$('nick').focus();return false}try{localStorage.setItem('og-ad',name)}catch(e){}return true};
 const hg=()=>$('hg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===want));hg();$('hg').onclick=e=>{const g=e.target.dataset.g;if(g){want=g;hg()}};
 $('mk').onclick=()=>{if(typeof Peer==='undefined')return note(NET);if(nick())hostRoom()};
