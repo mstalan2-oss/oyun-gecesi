@@ -113,6 +113,7 @@ dialog label{margin-top:12px}dialog input{border:1.5px solid #0d241866!important
 
 .page{height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div class="page fut"><main id="lobby" class="wrap" hidden>
 <h1><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 24 20)"><rect x="8" y="10" width="26" height="15" rx="2" fill="#ffe14a"/><rect x="5" y="7" width="6" height="21" rx="2" fill="#fff"/><rect x="31" y="7" width="6" height="21" rx="2" fill="#fff"/><rect x="18" y="25" width="6" height="24" rx="3" fill="#fff"/></g><rect x="4" y="41" width="24" height="5" rx="2" fill="#ffe14a"/></svg>Büyük Mezat</h1>
+<a href="cevrimici.html?oyun=mezat" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;border-radius:10px;background:#fff;color:#0d2418;font-weight:600;text-decoration:none">Mezatı çevrim içi oyna</a>
 <h2>Oyun türü</h2><div class="pick" id="modes"></div>
 <h2>Kategori</h2><div class="pick" id="cats"></div>
 <label id="listw" style="margin-top:12px">Kendi listeniz (her satıra bir isim; gizlemek için: isim | ipucu)<textarea id="list" rows="6"></textarea></label>
@@ -1516,7 +1517,7 @@ home:()=>`<div class="mid"><h1>Farklı Kelime</h1><p>Herkeste aynı kelime var, 
 <div class="two" style="margin-top:12px"><label>Kelimeler<select id="cat">${['Karışık',...CAT].map(k=>`<option ${k===S.cat?'selected':''}>${k}</option>`).join('')}</select></label>
 <label>Kişi başı söz<select id="laps">${[1,2,3].map(k=>`<option value="${k}" ${k===S.laps?'selected':''}>${k} söz</option>`).join('')}</select></label>
 <label>Söz süresi<select id="sec">${[10,15,20,30,0].map(k=>`<option value="${k}" ${k===S.sec?'selected':''}>${k?k+' saniye':'Süresiz'}</option>`).join('')}</select></label></div></div>
-<button class="go" id="start">Kelimeleri dağıt</button>${S.pts.some(x=>x)?'<button id="zero">Puanları sıfırla</button>':''}`,
+<button class="go" id="start">Kelimeleri dağıt</button><a href="cevrimici.html?oyun=kelime" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;background:#fff;color:inherit;font-weight:700;text-decoration:none">Çevrim içi oyna</a>${S.pts.some(x=>x)?'<button id="zero">Puanları sıfırla</button>':''}`,
 deal:()=>open?`<div class="sp"></div><div class="mid"><p>${P(S.i)}, senin kelimen</p><p class="word">${esc(S.w[S.i])}</p></div>${face(S.i,'open','big')}<p class="mid">Kelimeyi söyleme. Seninki farklı olan da olabilir!</p><div class="sp"></div><button class="go" id="hide">Gizle ve devam et</button>`
   :pass(S.i,'Kelimemi göster','Diğerleri ekrana bakmasın.'),
 talk:()=>{const k=S.said%S.n,lap=(S.said/S.n|0)+1,cur=at(k);if(peek>=0)return open?`<div class="sp"></div><div class="mid"><p>${P(peek)}, senin kelimen</p><p class="word">${esc(S.w[peek])}</p></div>${face(peek,'open','big')}<div class="sp"></div><button class="go" id="unpeek">Gizle</button>`:pass(peek,'Kelimemi göster','Diğerleri ekrana bakmasın.')+'<button id="unpeek">Vazgeç</button>';
