@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyun Gecesi</title>
+<meta name="description" content="Arkadaşlarla tek telefondan oynanan iki oyun: Büyük Mezat ve Farklı Kelime.">
+<meta property="og:title" content="Oyun Gecesi"><meta property="og:description" content="Arkadaşlarla tek telefondan oynanan iki oyun: Büyük Mezat ve Farklı Kelime."><meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Oyun Gecesi">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh;background:#fff;color:#1d1633;font:700 14px/1.1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+main{position:relative;flex:1;min-height:0}
+.v{position:absolute;inset:0;contain:layout;visibility:hidden}
+.v.on{visibility:visible}
+nav{display:flex;justify-content:center;background:#fff;border-top:1px solid #1d163322;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:260px;min-height:62px;border:0;background:none;color:#1d163399;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-selected=true]{color:#1d1633}nav [aria-selected=true] .f{fill:var(--c)}
+nav button:focus-visible{outline:3px solid #1d1633;outline-offset:-4px;border-radius:12px}
+</style></head><body>
+<main>
+<div class="v" id="v-mezat" role="tabpanel" aria-labelledby="t-mezat"></div>
+<div class="v" id="v-kelime" role="tabpanel" aria-labelledby="t-kelime"></div>
+</main>
+<nav role="tablist" aria-label="Oyunlar">
+<button role="tab" id="t-mezat" data-t="mezat" aria-controls="v-mezat" style="--c:#ffcb1f"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-40 16 13)"><path class="f" d="M8 7h15v9H8z"/><path d="M6 5v13M25 5v13M15.500 16v14"/></g><path d="M4 28h13"/></svg>Mezat</button>
+<button role="tab" id="t-kelime" data-t="kelime" aria-controls="v-kelime" style="--c:#17b38a"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="f" d="M16 7c7 0 8 5 10 10 2 7-2 10-10 10S4 24 6 17c2-5 3-10 10-10z"/><path d="M16 7V4M12 15v1.500M20 15v1.500M12.500 21q3.500-2 7 0"/></svg>Farklı Kelime</button>
+</nav>
+<template id="x-mezat"><style>
+:host{color-scheme:light;--g1:#12663a;--g2:#0f5b33;--ink:#0d2418;--hot:#ffe14a}
+*{box-sizing:border-box;min-width:0}
+.page{margin:0;;background:radial-gradient(120% 60vh at 50% 0,#fff2,#fff0 70%) no-repeat,var(--g1);color:#fff;font:16px/1.45 Saira,system-ui,sans-serif;}
+.fut,.efs{background:radial-gradient(120% 60vh at 50% 0,#fff2,#fff0 70%) no-repeat,repeating-linear-gradient(180deg,var(--g1) 0 90px,var(--g2) 90px 180px)}
+.mut{--g1:#0f6075}.kad{--g1:#8a1f55}.rap{--g1:#3a3d44}.thm{--g1:#74451f}.lol{--g1:#1b2c50}.oto{--g1:#4a5058}.mix{--g1:#9a3a16}.own{--g1:#5b2a6e}
+h1,h2,h3,b,.big{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;cursor:pointer;font-weight:600;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding-inline:16px}
+.ghost{background:#0003;color:#fff;box-shadow:inset 0 0 0 1.5px #fff6;padding:0 14px}
+.gold{background:var(--hot);color:var(--ink);font:800 26px "Saira Condensed",Impact,sans-serif;min-height:58px;box-shadow:0 5px 0 #0004}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+#lobby{padding-block:22px 110px}
+#lobby h1{font-size:46px;display:flex;align-items:center;gap:12px}#lobby h1 svg{width:46px;flex:none}
+#lobby h2{font-size:24px;margin:26px 0 10px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:10px}
+.pick button{text-align:left;padding:12px;background:#0004;color:#fff;box-shadow:inset 0 0 0 1.5px #fff4;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;line-height:1.3}
+.pick b{font-size:21px}.pick span{font-size:14px;font-weight:400;margin-top:4px}
+.pick svg{width:30px;height:30px;margin-bottom:8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pick [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--hot)}
+#cats button{background:var(--g1);border-left:0}#cats [aria-pressed=true]{background:#fff}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#0004;color:#fff;box-shadow:inset 0 0 0 1.5px #fff4;font-size:18px}.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:10px}
+label{display:block;font-weight:600}
+label input,label select,label textarea{display:block;width:100%;min-height:46px;margin-top:4px;border:0;border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink);font-weight:400}
+.nm input{border-left:10px solid var(--k);border-radius:4px 10px 10px 4px}
+#foot{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:12px max(16px,calc(50vw - 534px)) max(14px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#0009 40%);display:flex;gap:10px}
+#foot .gold{flex:2}#foot .ghost{flex:1;background:#000a;min-height:58px}
+#err{color:var(--hot);font-weight:600;margin:10px 0 0}
+
+
+#bar{display:flex;align-items:center;gap:8px;padding-block:10px}
+#bar div{flex:1}#bar h1{font-size:23px}#bar small{font-size:14px;display:block}
+#bar button{padding:0 12px}#snd{width:44px;padding:0!important;display:grid;place-items:center}#snd svg{width:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#prog{height:4px;background:#0005}#prog i{display:block;height:100%;background:var(--hot);transition:width .3s}
+#pool{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:#0004;scrollbar-width:none}
+#pool button{flex:none;background:#fff;color:var(--ink);padding:0 12px;font-size:15px}
+#pool .on{background:var(--hot)}#pool .sold{background:var(--k);color:var(--t);opacity:1}#pool .no{background:#0004;color:#fff;text-decoration:line-through}
+#stage{text-align:center;padding-top:12px}
+#name{font-size:clamp(28px,7.4vw,44px);overflow-wrap:anywhere}
+#hints{display:flex;gap:6px;max-width:520px;margin:8px auto 0}
+#hints button{flex:1 1 0;background:#0004;color:#fff;box-shadow:inset 0 0 0 1.5px #fff6;padding:6px;line-height:1.2}
+#hints .opn{background:#fff;color:var(--ink);box-shadow:none;opacity:1}
+#hints small,#hints span{display:block;font-size:14px;overflow-wrap:break-word}#hints small{font-weight:400;font-size:13px}
+#art{position:relative;isolation:isolate;width:min(46vw,220px);margin:6px auto 0;padding-bottom:12px}
+#art::before{content:"";position:absolute;z-index:-1;inset:-6px -75% 14px;background:linear-gradient(#fff3,#fff1);clip-path:polygon(40% 0,60% 0,86% 100%,14% 100%)}
+#art::after{content:"";position:absolute;z-index:-1;left:-22%;right:-22%;bottom:0;height:30px;border-radius:50%;background:#fff3;box-shadow:0 7px 0 #0003}
+#shirt{width:100%;display:block}
+#shirt.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.08)}}
+#shirt text{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;text-anchor:middle}
+.kit{fill:var(--k);transition:fill .2s}
+#time{height:12px;max-width:520px;margin:12px auto 0;border-radius:6px;background:#0005;overflow:hidden}#time i{display:block;height:100%;width:100%;background:var(--hot)}#time.low i{background:#ff5a4a}
+#msg{min-height:24px;margin:10px auto 8px;font-weight:600;max-width:560px}
+.act{display:flex;gap:8px;max-width:520px;margin:0 auto 18px}#sell{flex:2}#pass{flex:1;min-height:58px;padding:0 8px}
+#end{background:#fff;color:var(--ink);border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 6px 0 #0003}
+#end h2{font-size:38px}#end>p{margin:6px 0 14px}
+#rank button,#rank div{display:flex;width:100%;align-items:center;gap:12px;text-align:left;min-height:56px;padding:8px 12px;margin-top:8px;background:#0d241812;border-radius:10px;border-left:10px solid var(--k)}
+#rank .win{background:var(--hot)}#rank span{flex:1;line-height:1.25;overflow-wrap:anywhere}#rank small{display:block;font-weight:400;font-size:14px}#rank b{font-size:22px;white-space:nowrap}
+#end nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#end nav button{flex:1 1 150px;background:var(--ink);color:#fff;padding:0 14px}
+#ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:10px;padding-bottom:20px}
+.pl{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 5px 0 #0003}
+.pl header{background:var(--k);color:var(--t);padding:10px 12px}
+.pl h3{font-size:22px;overflow-wrap:anywhere}.pl .big{font-size:46px;display:block}.pl small{font-size:14px;display:block}
+.pl.lead{outline:4px solid var(--hot)}
+.bids{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}
+.bids button{background:var(--ink);color:#fff;font:800 20px "Saira Condensed",Impact,sans-serif;padding:0}
+.bids .w{grid-column:1/-1;font-size:18px}.bids .l{background:#0d241818;color:var(--ink)}.bids .m{grid-column:1/-1;min-height:84px;font-size:32px;background:var(--k);color:var(--t)}
+.pl ul{list-style:none;margin:0;padding:0 10px 10px}
+.pl li{display:flex;align-items:center;gap:6px;border-top:1px solid #0002;min-height:44px}.pl li:first-child{border:0}
+.pl li span{flex:1;font-size:15px;overflow-wrap:anywhere;line-height:1.2}.pl li b{white-space:nowrap}.pl li button{background:none;width:26px;padding:0;font-size:20px;color:#0d2418aa}
+#add{display:flex;gap:8px;padding-bottom:32px}#add input{flex:1;min-height:44px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,calc(100vw - 24px));background:#fff;color:var(--ink)}dialog::backdrop{background:#04140cdd}
+dialog h2{font-size:32px;overflow-wrap:anywhere}dialog p{margin:10px 0 0;min-height:24px}
+dialog label{margin-top:12px}dialog input{border:1.5px solid #0d241866!important;font-size:30px!important;font-weight:600!important;text-align:center}
+.row{display:flex;gap:8px;margin-top:16px}.row button{flex:1;background:#0d241818;min-height:50px}.row .ok{flex:2;background:var(--ink);color:#fff}
+
+.page{height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div class="page fut"><main id="lobby" class="wrap" hidden>
+<h1><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 24 20)"><rect x="8" y="10" width="26" height="15" rx="2" fill="#ffe14a"/><rect x="5" y="7" width="6" height="21" rx="2" fill="#fff"/><rect x="31" y="7" width="6" height="21" rx="2" fill="#fff"/><rect x="18" y="25" width="6" height="24" rx="3" fill="#fff"/></g><rect x="4" y="41" width="24" height="5" rx="2" fill="#ffe14a"/></svg>Büyük Mezat</h1>
+<h2>Oyun türü</h2><div class="pick" id="modes"></div>
+<h2>Kategori</h2><div class="pick" id="cats"></div>
+<label id="listw" style="margin-top:12px">Kendi listeniz (her satıra bir isim; gizlemek için: isim | ipucu)<textarea id="list" rows="6"></textarea></label>
+<h2>Oyuncular</h2><div class="seg" id="cnt" role="group" aria-label="Oyuncu sayısı"></div>
+<div class="form" id="names"></div>
+<h2>Kurallar</h2><div class="form">
+<label>Kişi başı para (TL)<input id="money" type="number" inputmode="numeric" min="1" max="9999"></label>
+<label id="numw">Çekilecek isim<select id="num"><option>10<option>15<option>20<option>30<option>40</select></label>
+<label>Kişi başı en fazla<select id="limit"><option value="0">Sınırsız<option value="5">5 adet<option value="7">7 adet<option value="11">11 adet</select></label>
+<label id="secw">Süre<select id="sec"><option value="5">5 saniye<option value="10">10 saniye<option value="15">15 saniye<option value="20">20 saniye</select></label>
+<label id="hidew">İsimler ne zaman açılsın?<select id="hide"><option value="sat">Her satıştan sonra<option value="son">Oyun bitince<option value="no">Baştan açık</select></label>
+</div><p id="err" role="alert"></p>
+<div id="foot"><button class="ghost" id="back">Oyuna dön</button><button class="gold" id="start">Mezatı başlat</button></div>
+</main>
+
+
+<div id="game">
+<div id="bar" class="wrap"><div><h1 id="ttl"></h1><small id="sub"></small></div><button class="ghost" id="undo">Geri al</button><button class="ghost" id="snd"></button><button class="ghost" id="menu">Menü</button></div>
+<div id="prog"><i></i></div>
+<nav id="pool" aria-label="Sıradakiler"></nav>
+<main class="wrap">
+<section id="stage"><h2 id="name"></h2><div id="hints"></div>
+<div id="art"><svg id="shirt" viewBox="0 0 240 220" role="img" aria-label="Güncel fiyat">
+<g id="gs"><path class="kit" d="M88 14 Q120 34 152 14 L188 26 Q204 32 212 48 L236 98 L198 116 L184 90 L186 206 Q120 218 54 206 L56 90 L42 116 L4 98 L28 48 Q36 32 52 26Z"/>
+<path d="M152 14 L188 26 Q204 32 212 48 L236 98 L198 116 L184 90 L186 206 Q172 209 160 210 Q170 110 152 14Z" fill="#0002"/>
+<path d="M88 14 Q120 34 152 14 L146 9 Q120 24 94 9Z" fill="#fff"/>
+<path d="M7 91 L45 109 M233 91 L195 109" stroke="#fff" stroke-width="5"/></g>
+<g id="gp"><g id="cut" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M14 62V88Q14 100 23 100Q32 100 32 88V62M23 62V178"/><path d="M217 178V62Q231 78 229 122H217"/></g>
+<circle cx="120" cy="118" r="86" fill="#fff"/><path d="M120 32A86 86 0 0 1 120 204A104 104 0 0 0 120 32" fill="#0002"/><circle class="kit" cx="120" cy="118" r="74"/><circle cx="120" cy="118" r="62" fill="none" stroke="#0002" stroke-width="3"/></g>
+<g id="gk"><polygon class="kit" points="120,8 161,63 227,85 187,142 186,211 120,190 54,211 53,142 13,85 79,63" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g>
+<g id="gr"><circle cx="120" cy="118" r="100" fill="#0b0c0e"/><g fill="none" stroke="#fff3" stroke-width="1.5"><circle cx="120" cy="118" r="92"/><circle cx="120" cy="118" r="83"/><circle cx="120" cy="118" r="74"/><circle cx="120" cy="118" r="65"/></g><path d="M120 118L60 38A100 100 0 0 1 92 22Z M120 118L180 198A100 100 0 0 1 148 214Z" fill="#fff2"/><circle class="kit" cx="120" cy="118" r="54"/></g>
+<g id="gb"><path d="M112 6H128V92H112Z" fill="#3a1d0b"/><path d="M106 4Q120 -4 134 4V30H106Z" fill="#54290f"/><path d="M96 10H106M96 21H106M134 10H144M134 21H144" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M112 44H128M112 56H128M112 68H128" stroke="#fff9" stroke-width="2"/>
+<path d="M120 72C142 84 186 112 186 152C186 192 154 214 120 214C86 214 54 192 54 152C54 112 98 84 120 72Z" fill="#c98a45"/><path class="kit" d="M120 88C138 98 174 120 174 152C174 184 148 203 120 203C92 203 66 184 66 152C66 120 102 98 120 88Z"/><path d="M117 30V116M120 30V116M123 30V116" stroke="#fff" stroke-width="1.2"/></g>
+<g id="gl"><path d="M120 8L206 62V158L120 212L34 158V62Z" fill="#fff"/><path class="kit" d="M120 20L196 68V152L120 200L44 152V68Z"/><path d="M120 20L196 68L164 84L120 56Z" fill="#fff5"/><path d="M196 68V152L164 136V84Z" fill="#0002"/><path d="M196 152L120 200V164L164 136Z" fill="#0004"/><path d="M44 152L120 200V164L76 136Z" fill="#0003"/><path d="M44 68L120 20V56L76 84Z" fill="#fff3"/></g>
+<g id="go"><path class="kit" d="M8 150Q6 112 34 104L62 98L86 58Q92 48 106 48H154Q168 48 178 58L206 96Q232 102 234 128V156Q234 172 220 172H22Q8 172 8 150Z" stroke="#fff" stroke-width="5"/><path d="M76 96L96 64Q99 59 106 59H116V96Z M126 59H152Q162 59 168 65L192 96H126Z" fill="#0b1a24"/><path d="M84 96L100 70L108 59H112L92 96Z M134 96L150 59H156L142 96Z" fill="#fff3"/><path d="M11 126H26V138H10Z" fill="#ffe14a"/><path d="M222 122H232V138H222Z" fill="#ff5a4a"/><path d="M8 154H234V158Q234 172 220 172H22Q9 172 8 154Z" fill="#0003"/><g fill="#0b0c0e" stroke="#fff" stroke-width="4"><circle cx="58" cy="172" r="25"/><circle cx="184" cy="172" r="25"/></g><g fill="#b9bec6"><circle cx="58" cy="172" r="11"/><circle cx="184" cy="172" r="11"/></g></g>
+<text id="sname" x="120" y="68"></text><text id="snum" x="120" y="166" font-size="104"></text><text id="stl" x="120" y="194" font-size="22"></text>
+</svg></div>
+<div id="time"><i></i></div><p id="msg" aria-live="polite"></p>
+<div class="act"><button id="sell" class="gold"></button><button class="ghost" id="pass"></button></div></section>
+<section id="end" hidden></section>
+<section id="ps" aria-label="Oyuncular"></section>
+<form id="add"><input id="newf" placeholder="İsim | ipucu" aria-label="Bu oyuna isim ekle" autocomplete="off" maxlength="90"><button class="ghost">Oyuna ekle</button></form>
+</main></div>
+<dialog id="rd" aria-labelledby="rt"><form id="rf"><h2 id="rt"></h2><label id="rl"><span id="rs"></span><input id="ri" type="number" inputmode="numeric" step="1" autocomplete="off"></label><p id="rm" aria-live="polite"></p><div class="row"><button class="ok" id="rok"></button><button type="button" id="rno">Vazgeç</button></div></form></dialog></div></template>
+<template id="x-kelime"><style>
+:host{color-scheme:light;--bg:#ffcb1f;--ink:#1d1633;--k:#fff}
+*{box-sizing:border-box;min-width:0}
+.page{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",ui-rounded,system-ui,sans-serif;;transition:background .25s}
+h1,h2,b{font-weight:800;line-height:1.08;margin:0}h1{font-size:clamp(34px,9.5vw,50px)}h2{font-size:26px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:16px;font-weight:700;cursor:pointer;touch-action:manipulation;background:#fff;padding:6px 16px}
+button:active:not(:disabled){transform:translateY(3px)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--ink)}
+main{min-height:100%;max-width:560px;margin:auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.go{background:var(--ink);color:#fff;font-size:22px;font-weight:800;min-height:62px;width:100%;box-shadow:0 5px 0 #0003}
+.sp{flex:1}.mid{text-align:center}.sm{font-size:15px}
+.panel{background:#fff;border-radius:22px;padding:16px}
+input,select{display:block;width:100%;min-height:48px;border:2px solid #1d163333;border-radius:14px;padding:4px 12px;background:#fff;font-size:17px}
+label{display:block;font-weight:700}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:0;background:#1d163314}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nm{display:flex;align-items:center;gap:8px}.nm svg{width:44px;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{background:#fff6;min-height:44px}
+.big{width:min(62vw,270px);margin:auto;display:block}
+.med{width:min(27vw,120px);margin:auto;display:block}
+#clock{background:#fff;border-radius:18px;padding:6px 14px 12px;text-align:center}#clock b{font-size:38px;line-height:1.15}#clock div{height:10px;border-radius:5px;background:#1d163318;overflow:hidden}#clock i{display:block;height:100%;background:var(--ink)}#clock.low b{color:#d3221a}#clock.low i{background:#d3221a}#clock.out{background:#d3221a;color:#fff}
+.word{font-size:clamp(38px,12vw,62px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.list button,.list>div{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:7px;padding:4px 14px;border-radius:18px;background:#fff;text-align:left;font-size:20px}
+.list svg{width:46px;flex:none}.list span{flex:1;overflow-wrap:anywhere;line-height:1.2}.list small{display:block;font-size:15px;font-weight:500}
+.list .on{background:var(--ink);color:#fff}.list .skip{background:#fff8;border:3px dashed var(--ink)}.list .skip.on{background:var(--ink)}
+.list .done{opacity:.55}
+.bar{height:10px;border-radius:5px;background:#1d163318;margin-top:4px}.bar i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.on .bar{background:#fff4}.on .bar i{background:#ffcb1f}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.page{height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div class="page "><main id="app" aria-live="polite"></main></div></template>
+<script>(()=>{
+// İki oyun aynı sayfada; her biri kendi gölge ağacında, ilk açılışta kurulur
+const byId=i=>document.getElementById(i),T=['mezat','kelime'],TAB='oyun-gecesi-sekme';let cur='';
+const mount=n=>{const R=byId('v-'+n).attachShadow({mode:'open'});R.append(byId('x-'+n).content.cloneNode(true));return[R,R.querySelector('.page')]};
+const START={
+mezat(){const[R,PG]=mount('mezat');
+
+const $=i=>R.getElementById(i),KEY='mezat1';
+const C=[['#d9262e','#fff'],['#1d4ed8','#fff'],['#f28c13','#0d2418'],['#6d28a8','#fff'],['#17191c','#fff'],['#5cc8f2','#0d2418']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const P={
+fut:['Futbolcular','futbolcu','kadrosunda','Futbolcu mezatı',`
+Lionel Messi|Arjantin|Sağ kanat|2022 Dünya Kupası
+Cristiano Ronaldo|Portekiz|Santrfor|EURO 2016
+Kylian Mbappé|Fransa|Santrfor|2018 Dünya Kupası
+Erling Haaland|Norveç|Santrfor|2023 Şampiyonlar Ligi
+Vinícius Júnior|Brezilya|Sol kanat|2024 Şampiyonlar Ligi
+Jude Bellingham|İngiltere|Orta saha|2024 Şampiyonlar Ligi
+Lamine Yamal|İspanya|Sağ kanat|EURO 2024
+Mohamed Salah|Mısır|Sağ kanat|2019 Şampiyonlar Ligi
+Kevin De Bruyne|Belçika|Orta saha|2023 Şampiyonlar Ligi
+Luka Modrić|Hırvatistan|Orta saha|2018 Altın Top ödülü
+Robert Lewandowski|Polonya|Santrfor|2020 Şampiyonlar Ligi
+Neymar|Brezilya|Sol kanat|2016 Olimpiyat altın madalyası
+Harry Kane|İngiltere|Santrfor|2018 Dünya Kupası gol krallığı
+Pedri|İspanya|Orta saha|EURO 2024
+Gavi|İspanya|Orta saha|2023 Uluslar Ligi
+Virgil van Dijk|Hollanda|Stoper|2019 Şampiyonlar Ligi
+Thibaut Courtois|Belçika|Kaleci|2022 Şampiyonlar Ligi
+Victor Osimhen|Nijerya|Santrfor|2023 İtalya şampiyonluğu
+Mauro Icardi|Arjantin|Santrfor|2024 Süper Lig gol krallığı
+Arda Güler|Türkiye|On numara|2024 Şampiyonlar Ligi
+Kenan Yıldız|Türkiye|Sol kanat|2024 İtalya Kupası
+Hakan Çalhanoğlu|Türkiye|Orta saha|2024 İtalya şampiyonluğu
+Ferdi Kadıoğlu|Türkiye|Sol bek|2023 Türkiye Kupası
+Orkun Kökçü|Türkiye|Orta saha|2023 Hollanda şampiyonluğu
+Barış Alper Yılmaz|Türkiye|Kanat|2024 Süper Lig şampiyonluğu
+Kerem Aktürkoğlu|Türkiye|Sol kanat|2023 Süper Lig şampiyonluğu
+Merih Demiral|Türkiye|Stoper|EURO 2024’te Avusturya’ya iki gol
+Uğurcan Çakır|Türkiye|Kaleci|2022 Süper Lig şampiyonluğu
+Altay Bayındır|Türkiye|Kaleci|2024 İngiltere Federasyon Kupası
+Mert Günok|Türkiye|Kaleci|EURO 2024’te Avusturya’ya karşı son dakika kurtarışı
+Zeki Çelik|Türkiye|Sağ bek|2021 Fransa şampiyonluğu
+Mert Müldür|Türkiye|Sağ bek|EURO 2024’te Gürcistan’a gol
+Abdülkerim Bardakcı|Türkiye|Stoper|2023 Süper Lig şampiyonluğu
+Çağlar Söyüncü|Türkiye|Stoper|2021 İngiltere Federasyon Kupası
+Salih Özcan|Türkiye|Ön libero|2024 Şampiyonlar Ligi finalisti
+İsmail Yüksek|Türkiye|Ön libero|2023 Türkiye Kupası
+Yunus Akgün|Türkiye|Sağ kanat|2025 Süper Lig şampiyonluğu
+İrfan Can Kahveci|Türkiye|Orta saha|2020 Süper Lig şampiyonluğu
+Cenk Tosun|Türkiye|Santrfor|2016 Süper Lig şampiyonluğu
+Semih Kılıçsoy|Türkiye|Santrfor|2024 Türkiye Kupası
+Can Uzun|Türkiye|On numara|Nürnberg altyapısından yetişti
+Yusuf Yazıcı|Türkiye|On numara|2021 Fransa şampiyonluğu
+Ozan Kabak|Türkiye|Stoper|2019’da Almanya’da yılın çaylağı
+Kaan Ayhan|Türkiye|Stoper|2023 Süper Lig şampiyonluğu
+Cengiz Ünder|Türkiye|Sağ kanat|2018 Şampiyonlar Ligi yarı finalisti
+Oğuz Aydın|Türkiye|Kanat|Alanyaspor’dan Fenerbahçe’ye geçti
+Eren Elmalı|Türkiye|Sol bek|2025 Süper Lig şampiyonluğu
+Lucas Torreira|Uruguay|Ön libero|2023 Süper Lig şampiyonluğu
+Davinson Sánchez|Kolombiya|Stoper|2024 Süper Lig şampiyonluğu
+Gabriel Sara|Brezilya|Orta saha|2025 Süper Lig şampiyonluğu
+Leroy Sané|Almanya|Kanat|2018 İngiltere şampiyonluğu
+Edin Džeko|Bosna-Hersek|Santrfor|2012 İngiltere şampiyonluğu
+Dušan Tadić|Sırbistan|On numara|2019 Hollanda şampiyonluğu
+Fred|Brezilya|Orta saha|2023 İngiltere Lig Kupası
+Youssef En-Nesyri|Fas|Santrfor|2023 Avrupa Ligi
+Rafa Silva|Portekiz|On numara|EURO 2016
+Ciro Immobile|İtalya|Santrfor|EURO 2020
+Wilfried Zaha|Fildişi Sahili|Kanat|2024 Süper Lig şampiyonluğu
+Dries Mertens|Belçika|On numara|2023 Süper Lig şampiyonluğu
+Bukayo Saka|İngiltere|Sağ kanat|2020 İngiltere Federasyon Kupası
+Declan Rice|İngiltere|Orta saha|2023 Konferans Ligi
+Martin Ødegaard|Norveç|Orta saha|15 yaşında A milli oldu
+William Saliba|Fransa|Stoper|2022 Dünya Kupası finalisti
+Gabriel Magalhães|Brezilya|Stoper|2023 İngiltere Süper Kupası
+Kai Havertz|Almanya|Santrfor|2021 Şampiyonlar Ligi finalinin tek golü
+Viktor Gyökeres|İsveç|Santrfor|2024 Portekiz şampiyonluğu
+Phil Foden|İngiltere|Orta saha|2023 Şampiyonlar Ligi
+Rodri|İspanya|Ön libero|2024 Altın Top ödülü
+Bernardo Silva|Portekiz|Orta saha|2023 Şampiyonlar Ligi
+Rúben Dias|Portekiz|Stoper|2023 Şampiyonlar Ligi
+Joško Gvardiol|Hırvatistan|Stoper|2024 İngiltere şampiyonluğu
+Ederson|Brezilya|Kaleci|2023 Şampiyonlar Ligi
+Alisson Becker|Brezilya|Kaleci|2019 Şampiyonlar Ligi
+Dominik Szoboszlai|Macaristan|Orta saha|2025 İngiltere şampiyonluğu
+Alexis Mac Allister|Arjantin|Orta saha|2022 Dünya Kupası
+Florian Wirtz|Almanya|On numara|2024 Almanya şampiyonluğu
+Alexander Isak|İsveç|Santrfor|2025 İngiltere Lig Kupası
+Hugo Ekitike|Fransa|Santrfor|2023 Fransa şampiyonluğu
+Cody Gakpo|Hollanda|Sol kanat|2025 İngiltere şampiyonluğu
+Cole Palmer|İngiltere|On numara|2025 Kulüpler Dünya Kupası
+Enzo Fernández|Arjantin|Orta saha|2022 Dünya Kupası
+Moisés Caicedo|Ekvador|Ön libero|2025 Konferans Ligi
+Reece James|İngiltere|Sağ bek|2021 Şampiyonlar Ligi
+Bruno Fernandes|Portekiz|On numara|2024 İngiltere Federasyon Kupası
+Casemiro|Brezilya|Ön libero|2018 Şampiyonlar Ligi
+Matheus Cunha|Brezilya|Santrfor|2020 Olimpiyat altın madalyası
+Bryan Mbeumo|Kamerun|Sağ kanat|Brentford’la İngiltere Birinci Ligi’ne çıktı
+Marcus Rashford|İngiltere|Sol kanat|2017 Avrupa Ligi
+Son Heung-min|Güney Kore|Sol kanat|2025 Avrupa Ligi
+James Maddison|İngiltere|On numara|2021 İngiltere Federasyon Kupası
+Cristian Romero|Arjantin|Stoper|2022 Dünya Kupası
+Bruno Guimarães|Brezilya|Orta saha|2020 Olimpiyat altın madalyası
+Sandro Tonali|İtalya|Orta saha|2022 İtalya şampiyonluğu
+Ollie Watkins|İngiltere|Santrfor|EURO 2024 yarı finalinde son dakika golü
+Emiliano Martínez|Arjantin|Kaleci|2022 Dünya Kupası
+Federico Valverde|Uruguay|Orta saha|2022 Şampiyonlar Ligi
+Rodrygo|Brezilya|Sağ kanat|2022 Şampiyonlar Ligi
+Antonio Rüdiger|Almanya|Stoper|2021 Şampiyonlar Ligi
+Éder Militão|Brezilya|Stoper|2022 Şampiyonlar Ligi
+Eduardo Camavinga|Fransa|Orta saha|2022 Şampiyonlar Ligi
+Aurélien Tchouaméni|Fransa|Ön libero|2024 Şampiyonlar Ligi
+Trent Alexander-Arnold|İngiltere|Sağ bek|2019 Şampiyonlar Ligi
+Raphinha|Brezilya|Sol kanat|2025 İspanya şampiyonluğu
+Frenkie de Jong|Hollanda|Orta saha|2019 Hollanda şampiyonluğu
+Ronald Araújo|Uruguay|Stoper|2023 İspanya şampiyonluğu
+Jules Koundé|Fransa|Sağ bek|2020 Avrupa Ligi
+Dani Olmo|İspanya|On numara|EURO 2024
+Pau Cubarsí|İspanya|Stoper|2024 Olimpiyat altın madalyası
+Marc-André ter Stegen|Almanya|Kaleci|2015 Şampiyonlar Ligi
+Antoine Griezmann|Fransa|Santrfor|2018 Dünya Kupası
+Julián Álvarez|Arjantin|Santrfor|2022 Dünya Kupası
+Jan Oblak|Slovenya|Kaleci|2021 İspanya şampiyonluğu
+Nico Williams|İspanya|Sol kanat|EURO 2024
+Jamal Musiala|Almanya|On numara|2023 Almanya şampiyonluğu
+Michael Olise|Fransa|Sağ kanat|2024 Olimpiyat gümüş madalyası
+Joshua Kimmich|Almanya|Orta saha|2020 Şampiyonlar Ligi
+Alphonso Davies|Kanada|Sol bek|2020 Şampiyonlar Ligi
+Luis Díaz|Kolombiya|Sol kanat|2025 İngiltere şampiyonluğu
+Dayot Upamecano|Fransa|Stoper|2022 Dünya Kupası finalisti
+Manuel Neuer|Almanya|Kaleci|2014 Dünya Kupası
+Serge Gnabry|Almanya|Sağ kanat|2020 Şampiyonlar Ligi
+Ousmane Dembélé|Fransa|Santrfor|2025 Altın Top ödülü
+Khvicha Kvaratskhelia|Gürcistan|Sol kanat|2025 Şampiyonlar Ligi
+Désiré Doué|Fransa|Kanat|2025 Şampiyonlar Ligi finalinde iki gol
+Bradley Barcola|Fransa|Sol kanat|2025 Şampiyonlar Ligi
+Vitinha|Portekiz|Orta saha|2025 Şampiyonlar Ligi
+João Neves|Portekiz|Orta saha|2025 Şampiyonlar Ligi
+Achraf Hakimi|Fas|Sağ bek|2025 Şampiyonlar Ligi
+Nuno Mendes|Portekiz|Sol bek|2025 Uluslar Ligi
+Marquinhos|Brezilya|Stoper|2025 Şampiyonlar Ligi
+Gianluigi Donnarumma|İtalya|Kaleci|EURO 2020
+Lautaro Martínez|Arjantin|Santrfor|2022 Dünya Kupası
+Marcus Thuram|Fransa|Santrfor|2024 İtalya şampiyonluğu
+Nicolò Barella|İtalya|Orta saha|EURO 2020
+Alessandro Bastoni|İtalya|Stoper|EURO 2020
+Rafael Leão|Portekiz|Sol kanat|2022 İtalya şampiyonluğu
+Christian Pulisic|ABD|Sağ kanat|2021 Şampiyonlar Ligi
+Mike Maignan|Fransa|Kaleci|2021 Fransa şampiyonluğu
+Paulo Dybala|Arjantin|Santrfor|2022 Dünya Kupası
+Romelu Lukaku|Belçika|Santrfor|2021 İtalya şampiyonluğu
+Scott McTominay|İskoçya|Orta saha|2025 İtalya şampiyonluğu
+Dušan Vlahović|Sırbistan|Santrfor|2024 İtalya Kupası
+Sadio Mané|Senegal|Sol kanat|2021 Afrika Uluslar Kupası
+Riyad Mahrez|Cezayir|Sağ kanat|2019 Afrika Uluslar Kupası
+Karim Benzema|Fransa|Santrfor|2022 Altın Top ödülü
+N’Golo Kanté|Fransa|Ön libero|2018 Dünya Kupası
+João Félix|Portekiz|Santrfor|2019 Uluslar Ligi
+Serhou Guirassy|Gine|Santrfor|2025 Şampiyonlar Ligi gol krallığı ortağı
+Granit Xhaka|İsviçre|Orta saha|2024 Almanya şampiyonluğu
+Takefusa Kubo|Japonya|Sağ kanat|Çocukken Barcelona altyapısındaydı`.trim().split('\n')],
+efs:['Efsane futbolcular','futbolcu','kadrosunda','Efsaneler mezatı',`
+Pelé|Brezilya|Santrfor|1970 Dünya Kupası
+Diego Maradona|Arjantin|On numara|1986 Dünya Kupası
+Johan Cruyff|Hollanda|Santrfor|1971 Şampiyon Kulüpler Kupası
+Zinedine Zidane|Fransa|On numara|1998 Dünya Kupası
+Ronaldo Nazário|Brezilya|Santrfor|2002 Dünya Kupası
+Ronaldinho|Brezilya|On numara|2005 Altın Top ödülü
+Thierry Henry|Fransa|Santrfor|2004 İngiltere şampiyonluğu
+Kaká|Brezilya|On numara|2007 Altın Top ödülü
+Rivaldo|Brezilya|On numara|1999 Altın Top ödülü
+Romário|Brezilya|Santrfor|1994 Dünya Kupası
+Roberto Carlos|Brezilya|Sol bek|2002 Dünya Kupası
+Cafu|Brezilya|Sağ bek|2002 Dünya Kupası’nda kaptan
+Paolo Maldini|İtalya|Sol bek|2007 Şampiyonlar Ligi’nde kaptan
+Franco Baresi|İtalya|Stoper|1990 Şampiyon Kulüpler Kupası
+Alessandro Nesta|İtalya|Stoper|2006 Dünya Kupası
+Fabio Cannavaro|İtalya|Stoper|2006 Altın Top ödülü
+Gianluigi Buffon|İtalya|Kaleci|2006 Dünya Kupası
+Andrea Pirlo|İtalya|Orta saha|2006 Dünya Kupası
+Francesco Totti|İtalya|On numara|2001 İtalya şampiyonluğu
+Alessandro Del Piero|İtalya|Santrfor|1996 Şampiyonlar Ligi
+Roberto Baggio|İtalya|On numara|1993 Altın Top ödülü
+Filippo Inzaghi|İtalya|Santrfor|2007 Şampiyonlar Ligi finalinde iki gol
+Iker Casillas|İspanya|Kaleci|2010 Dünya Kupası’nda kaptan
+Carles Puyol|İspanya|Stoper|2010 Dünya Kupası
+Xavi|İspanya|Orta saha|2010 Dünya Kupası
+Andrés Iniesta|İspanya|Orta saha|2010 Dünya Kupası finalinin tek golü
+Sergio Busquets|İspanya|Ön libero|2010 Dünya Kupası
+Raúl|İspanya|Santrfor|2002 Şampiyonlar Ligi
+Fernando Torres|İspanya|Santrfor|EURO 2008 finalinin tek golü
+David Villa|İspanya|Santrfor|2010 Dünya Kupası
+Luís Figo|Portekiz|Sağ kanat|2000 Altın Top ödülü
+Eusébio|Portekiz|Santrfor|1965 Altın Top ödülü
+Rui Costa|Portekiz|On numara|2003 Şampiyonlar Ligi
+Deco|Portekiz|On numara|2004 Şampiyonlar Ligi
+David Beckham|İngiltere|Sağ kanat|1999 Şampiyonlar Ligi
+Steven Gerrard|İngiltere|Orta saha|2005 Şampiyonlar Ligi
+Frank Lampard|İngiltere|Orta saha|2012 Şampiyonlar Ligi
+Wayne Rooney|İngiltere|Santrfor|2008 Şampiyonlar Ligi
+Paul Scholes|İngiltere|Orta saha|2008 Şampiyonlar Ligi
+Ryan Giggs|Galler|Sol kanat|1999 Şampiyonlar Ligi
+Rio Ferdinand|İngiltere|Stoper|2008 Şampiyonlar Ligi
+John Terry|İngiltere|Stoper|2005 İngiltere şampiyonluğu
+Alan Shearer|İngiltere|Santrfor|1995 İngiltere şampiyonluğu
+Michael Owen|İngiltere|Santrfor|2001 Altın Top ödülü
+George Best|Kuzey İrlanda|Sağ kanat|1968 Altın Top ödülü
+Bobby Charlton|İngiltere|Orta saha|1966 Dünya Kupası
+Eric Cantona|Fransa|Santrfor|1996 İngiltere şampiyonluğu
+Roy Keane|İrlanda|Orta saha|1999 İngiltere şampiyonluğu
+Patrick Vieira|Fransa|Orta saha|1998 Dünya Kupası
+Michel Platini|Fransa|On numara|EURO 1984
+Franck Ribéry|Fransa|Sol kanat|2013 Şampiyonlar Ligi
+Arjen Robben|Hollanda|Sağ kanat|2013 Şampiyonlar Ligi finalinde son dakika golü
+Robin van Persie|Hollanda|Santrfor|2013 İngiltere şampiyonluğu
+Wesley Sneijder|Hollanda|On numara|2010 Şampiyonlar Ligi
+Dennis Bergkamp|Hollanda|Santrfor|1998 İngiltere şampiyonluğu
+Marco van Basten|Hollanda|Santrfor|EURO 1988 finalinde vole golü
+Ruud Gullit|Hollanda|On numara|1987 Altın Top ödülü
+Frank Rijkaard|Hollanda|Ön libero|EURO 1988
+Clarence Seedorf|Hollanda|Orta saha|Üç ayrı kulüple Şampiyonlar Ligi şampiyonu
+Edwin van der Sar|Hollanda|Kaleci|2008 Şampiyonlar Ligi
+Peter Schmeichel|Danimarka|Kaleci|EURO 1992
+Lev Yaşin|Sovyetler Birliği|Kaleci|1963 Altın Top ödülü
+Franz Beckenbauer|Almanya|Libero|1974 Dünya Kupası
+Gerd Müller|Almanya|Santrfor|1974 Dünya Kupası
+Lothar Matthäus|Almanya|Orta saha|1990 Dünya Kupası
+Oliver Kahn|Almanya|Kaleci|2001 Şampiyonlar Ligi
+Michael Ballack|Almanya|Orta saha|2002 Dünya Kupası ikincisi
+Miroslav Klose|Almanya|Santrfor|2014 Dünya Kupası
+Philipp Lahm|Almanya|Sağ bek|2014 Dünya Kupası’nda kaptan
+Bastian Schweinsteiger|Almanya|Orta saha|2014 Dünya Kupası
+Ferenc Puskás|Macaristan|Santrfor|1952 Olimpiyat altın madalyası
+Alfredo Di Stéfano|Arjantin|Santrfor|1957 Altın Top ödülü
+George Weah|Liberya|Santrfor|1995 Altın Top ödülü
+Didier Drogba|Fildişi Sahili|Santrfor|2012 Şampiyonlar Ligi
+Samuel Eto’o|Kamerun|Santrfor|2009 Şampiyonlar Ligi
+Jay-Jay Okocha|Nijerya|On numara|1996 Olimpiyat altın madalyası
+Andriy Şevçenko|Ukrayna|Santrfor|2004 Altın Top ödülü
+Pavel Nedvěd|Çekya|Sol kanat|2003 Altın Top ödülü
+Petr Čech|Çekya|Kaleci|2012 Şampiyonlar Ligi
+Hristo Stoiçkov|Bulgaristan|Santrfor|1994 Altın Top ödülü
+Gheorghe Hagi|Romanya|On numara|2000 UEFA Kupası
+Gheorghe Popescu|Romanya|Stoper|2000 UEFA Kupası finalinde son penaltı
+Cláudio Taffarel|Brezilya|Kaleci|1994 Dünya Kupası
+Zlatan Ibrahimović|İsveç|Santrfor|2011 İtalya şampiyonluğu
+Gabriel Batistuta|Arjantin|Santrfor|2001 İtalya şampiyonluğu
+Juan Román Riquelme|Arjantin|On numara|2007 Libertadores Kupası
+Javier Zanetti|Arjantin|Sağ bek|2010 Şampiyonlar Ligi
+Mário Jardel|Brezilya|Santrfor|2000 Avrupa Süper Kupası’nda iki gol
+Alex de Souza|Brezilya|On numara|2011 Süper Lig şampiyonluğu
+Pascal Nouma|Fransa|Santrfor|Beşiktaş taraftarının unutamadığı golcü
+Ricardo Quaresma|Portekiz|Sağ kanat|EURO 2016
+Hakan Şükür|Türkiye|Santrfor|Dünya Kupası tarihinin en hızlı golü
+Metin Oktay|Türkiye|Santrfor|Fenerbahçe’ye ağları delen gol
+Lefter Küçükandonyadis|Türkiye|Sol kanat|Lakabı “Ordinaryüs”
+Can Bartu|Türkiye|On numara|Hem futbolda hem basketbolda milli
+Baba Hakkı|Türkiye|Santrfor|Beşiktaş’ın efsane kaptanı
+Turgay Şeren|Türkiye|Kaleci|Lakabı “Berlin Panteri”
+Rıdvan Dilmen|Türkiye|Kanat|Lakabı “Şeytan”
+Tanju Çolak|Türkiye|Santrfor|1988 Avrupa Altın Ayakkabı ödülü
+Metin Tekin|Türkiye|Sol kanat|1992 Türkiye şampiyonluğu
+Feyyaz Uçar|Türkiye|Santrfor|1990 Türkiye gol krallığı
+Rıza Çalımbay|Türkiye|Orta saha|1992 Türkiye şampiyonluğu
+Rüştü Reçber|Türkiye|Kaleci|2002 Dünya Kupası üçüncülüğü
+Bülent Korkmaz|Türkiye|Stoper|2000 UEFA Kupası
+Tugay Kerimoğlu|Türkiye|Orta saha|2002 İngiltere Lig Kupası
+Emre Belözoğlu|Türkiye|Orta saha|2000 UEFA Kupası
+Nihat Kahveci|Türkiye|Santrfor|EURO 2008’de Çekya’ya iki gol
+İlhan Mansız|Türkiye|Santrfor|2002 Dünya Kupası’nda Senegal’e altın gol
+Hasan Şaş|Türkiye|Sol kanat|2002 Dünya Kupası’nda Brezilya’ya gol
+Yıldıray Baştürk|Türkiye|On numara|2002 Şampiyonlar Ligi finalisti
+Alpay Özalan|Türkiye|Stoper|EURO 1996 adil oyun ödülü
+Arda Turan|Türkiye|Sol kanat|2014 İspanya şampiyonluğu
+Tuncay Şanlı|Türkiye|Santrfor|Manchester United’a bir maçta üç gol
+Hamit Altıntop|Türkiye|Orta saha|2010 yılın golü ödülü
+Nuri Şahin|Türkiye|Orta saha|2011 Almanya şampiyonluğu
+Mesut Özil|Almanya|On numara|2014 Dünya Kupası
+Burak Yılmaz|Türkiye|Santrfor|2021 Fransa şampiyonluğu
+Volkan Demirel|Türkiye|Kaleci|2007 Süper Lig şampiyonluğu
+Şenol Güneş|Türkiye|Kaleci|1976 Türkiye şampiyonluğu
+Oğuz Çetin|Türkiye|Orta saha|1996 Türkiye şampiyonluğu
+Aykut Kocaman|Türkiye|Santrfor|1996 Türkiye şampiyonluğu`.trim().split('\n')],
+mut:['Türk mutfağı','lezzet','sofrasında','Lezzet mezatı',`
+Adana kebap|Kebap|Acılı, zırhla çekilir
+Urfa kebap|Kebap|Kıymalı ama acısız
+İskender|Kebap|Bursa’dan, yoğurtlu ve tereyağlı
+Beyti|Kebap|Lavaşa sarılır, dilimlenir
+Cağ kebabı|Kebap|Erzurum’dan, yatık şişte
+Tantuni|Et dürüm|Mersin’den, sacda pişer
+Döner|Kebap|Dikey şişte ağır ağır pişer
+Ali Nazik|Kebap|Altında yoğurtlu közlenmiş patlıcan
+Patlıcan kebabı|Kebap|Şişte köfte ve mor sebze
+Testi kebabı|Kebap|Kabı sofrada kırılır
+Tandır kebabı|Kebap|Kuyuda saatlerce pişer
+Büryan|Kebap|Siirt ve Bitlis’in kuyu eti
+Çöp şiş|Izgara et|Minik etler ince tahta çubukta
+Kuzu şiş|Izgara et|Marine kuşbaşı, mangalda
+Tavuk şiş|Izgara et|Beyaz etli, mangalda
+Kuzu pirzola|Izgara et|Kemiğinden tutulup yenir
+Ciğer şiş|Izgara sakatat|Diyarbakır’da kahvaltıda bile yenir
+Edirne tava ciğeri|Sakatat|Yaprak gibi ince, Trakya’dan
+Kokoreç|Sakatat|Gece yarısı ekmek arası
+Midye dolma|Deniz ürünü|Limon sıkılır, tane tane yenir
+Midye tava|Deniz ürünü|Tarator sosla çubukta
+Balık ekmek|Deniz ürünü|Eminönü klasiği
+Hamsi tava|Deniz ürünü|Karadeniz’den, mısır unlu
+Hamsili pilav|Deniz ürünü|Rize’den, pirinçli
+Izgara levrek|Deniz ürünü|Ege sofrasının beyaz etlisi
+Kalkan tava|Deniz ürünü|Yassı ve düğmeli balık
+Karides güveç|Deniz ürünü|Üstü kaşarlı, fırından
+İnegöl köfte|Köfte|Bursa’dan, silindir biçimli
+Akçaabat köftesi|Köfte|Trabzon’dan, sarımsaklı
+Tekirdağ köftesi|Köfte|Trakya’dan, acı sosla
+İzmir köfte|Köfte|Patatesli, salçalı, fırında
+Kadınbudu köfte|Köfte|Pirinçli, yumurtaya bulanır
+Sulu köfte|Köfte|Patatesli, kaşıkla yenir
+İçli köfte|Köfte|Bulgur kabuk, kıyma ve ceviz
+Çiğ köfte|Köfte|Uzun uzun yoğrulur, marula sarılır
+Mercimek köftesi|Köfte|Etsiz, kırmızı bakliyatlı
+Islama köfte|Köfte|Sakarya’dan, et sulu ekmekle
+Lahmacun|Hamur işi|İnce, kıymalı, limonlu
+Kıymalı pide|Hamur işi|Kayık biçimli, çekilmiş etli
+Kuşbaşılı pide|Hamur işi|Kayık biçimli, parça etli
+Kaşarlı pide|Hamur işi|Kayık biçimli, peyniri uzar
+Etli ekmek|Hamur işi|Konya’dan, metrelerce uzun
+Gözleme|Hamur işi|Sacda pişer, köy usulü
+Su böreği|Hamur işi|Yufkaları önce haşlanır
+Sigara böreği|Hamur işi|İnce rulo, peynirli
+Kol böreği|Hamur işi|Uzun rulo, dilimle satılır
+Paçanga böreği|Hamur işi|İçinde pastırma ve kaşar
+Çiğ börek|Hamur işi|Eskişehir’in Tatar lezzeti
+Boyoz|Hamur işi|İzmir’den, yumurtayla yenir
+Simit|Hamur işi|Halka biçimli, susamlı
+Kumru|Sandviç|Çeşme’den, kuş adlı
+Açma|Hamur işi|Yumuşak ve yağlı halka
+Poğaça|Hamur işi|Okul kantininin kahvaltısı
+Mantı|Hamur işi|Kayseri’den, yoğurtlu
+Erişte|Hamur işi|Evde kesilip kurutulur
+Kuru fasulye|Bakliyat|Pilavın en yakın dostu
+Nohut yemeği|Bakliyat|Leblebinin ham hâli
+Etli bamya|Sebze yemeği|Küçük, yeşil, limonla pişer
+Karnıyarık|Sebze yemeği|Patlıcanlı ve kıymalı
+İmambayıldı|Zeytinyağlı|Patlıcanın etsiz hâli
+Musakka|Sebze yemeği|Patlıcan, patates ve kıyma
+Hünkârbeğendi|Et yemeği|Saray işi, patlıcan püreli
+Türlü|Sebze yemeği|Eldeki her sebze tencerede
+Etli yaprak sarma|Sarma|Asma ile yapılır, sıcak yenir
+Zeytinyağlı yaprak sarma|Sarma|Asma ile yapılır, soğuk yenir
+Lahana sarması|Sarma|Kış sebzesiyle sarılır
+Biber dolması|Dolma|Yeşil ve kapaklı
+Kabak dolması|Dolma|Yaz sebzesi oyulur
+Enginar dolması|Dolma|Ege’den, yaprak yaprak yenir
+Zeytinyağlı enginar|Zeytinyağlı|Çanağında bezelye ve havuç
+Zeytinyağlı taze fasulye|Zeytinyağlı|Yeşil, domatesli, soğuk yenir
+Barbunya pilaki|Zeytinyağlı|Benekli bakliyat
+Kabak mücveri|Kızartma|Rendelenir, yoğurtla yenir
+Şakşuka|Meze|Kızarmış patlıcan, domates soslu
+Haydari|Meze|Süzme yoğurt ve nane
+Humus|Meze|Nohut ve tahin
+Acılı ezme|Meze|Kebapçının ilk ikramı
+Çerkez tavuğu|Meze|Cevizli ve ekmekli
+Fava|Meze|Bakla püresi, dereotlu
+Atom|Meze|Yoğurt üstüne yakan biber
+Muhammara|Meze|Cevizli, kırmızı biberli
+Babagannuş|Meze|Közlenmiş patlıcanlı
+Cacık|Meze|Yoğurt, salatalık, sarımsak
+Çoban salata|Salata|Domates, salatalık, soğan
+Gavurdağı salatası|Salata|Cevizli ve nar ekşili
+Kısır|Salata|İnce bulgurlu, altın günü klasiği
+Piyaz|Salata|Antalya’da tahinli yapılır
+Mercimek çorbası|Çorba|Lokantaların değişmezi
+Ezogelin çorbası|Çorba|Adını Gaziantepli bir kadından alır
+Yayla çorbası|Çorba|Yoğurtlu ve naneli
+Tarhana çorbası|Çorba|Yazın kurutulur, kışın içilir
+İşkembe çorbası|Çorba|Sarımsaklı, sirkeli, gece içilir
+Kelle paça|Çorba|Hastalara şifa diye içirilir
+Beyran|Çorba|Gaziantep’ten, sabah içilir
+Düğün çorbası|Çorba|Etli, terbiyeli, tören yemeği
+Lebeniye|Çorba|Güneydoğu’dan, yoğurtlu ve köfteli
+Pirinç pilavı|Pilav|Beyaz, tane tane
+Bulgur pilavı|Pilav|Buğdaydan, domatesli
+İç pilav|Pilav|Ciğerli, kuş üzümlü
+Perde pilavı|Pilav|Siirt’ten, hamurla kaplı
+Keşkek|Et yemeği|Buğday dövülür, düğünlerde yapılır
+Tas kebabı|Et yemeği|Tencerede, patatesli ve sulu
+Çökertme kebabı|Et yemeği|Bodrum’dan, kibrit patatesli
+Kuzu incik|Et yemeği|Kemikli, saatlerce pişer
+Kuzu kapama|Et yemeği|Bahar otları ve marulla pişer
+Etli güveç|Et yemeği|Toprak kapta, fırında
+Saç kavurma|Et yemeği|Demir tavada, biberli
+Kavurma|Et yemeği|Kurban Bayramı’nın gözdesi
+Kuymak|Kahvaltılık|Karadeniz’den, mısır unlu
+Menemen|Kahvaltılık|Soğanlı mı soğansız mı tartışması
+Çılbır|Kahvaltılık|Yoğurtlu, suda pişmiş yumurta
+Sucuklu yumurta|Kahvaltılık|Pazar sabahının tava klasiği
+Pastırma|Şarküteri|Kayseri’den, çemenli
+Kaymaklı bal|Kahvaltılık|Afyon’un manda sütü, arının emeği
+Fıstıklı baklava|Şerbetli tatlı|Gaziantep’ten, kırk kat
+Şöbiyet|Şerbetli tatlı|Üçgen yufka, kaymaklı
+Künefe|Şerbetli tatlı|Hatay’dan, peynirli
+Katmer|Hamur tatlısı|Gaziantep’ten, kaymaklı kahvaltı
+Kadayıf|Şerbetli tatlı|Tel tel
+Tulumba|Şerbetli tatlı|Kızarmış ve tırtıklı
+Lokma|Şerbetli tatlı|İzmir’de hayır için dağıtılır
+Şekerpare|Şerbetli tatlı|Kurabiye gibi, ortası fındıklı
+Revani|Şerbetli tatlı|İrmikli kek
+Ekmek kadayıfı|Şerbetli tatlı|Afyon’dan, kaymakla yenir
+Kazandibi|Sütlü tatlı|Altı yanık
+Sütlaç|Sütlü tatlı|Pirinçli, fırınlananı makbul
+Tavukgöğsü|Sütlü tatlı|İçinde et olan tatlı
+Keşkül|Sütlü tatlı|Bademli
+Güllaç|Sütlü tatlı|Ramazan’ın yıldızı
+Aşure|Tatlı|Nuh’un gemisiyle anılır
+İrmik helvası|Tatlı|Çam fıstıklı, cenazelerde dağıtılır
+Un helvası|Tatlı|Tavada sabırla kavrulur, kaşıkla biçim verilir
+Tahin helvası|Tatlı|Balığın üstüne yenir
+Lokum|Şekerleme|Kahvenin yanında, pudra şekerli
+Pişmaniye|Şekerleme|İzmit’ten, saç gibi tel tel
+Maraş dondurması|Soğuk tatlı|Salepli, bıçakla kesilir
+Kabak tatlısı|Meyve ve sebze tatlısı|Turuncu, cevizli ve tahinli
+Ayva tatlısı|Meyve ve sebze tatlısı|Pişince kızarır, kaymakla yenir
+Höşmerim|Peynirli tatlı|Balıkesir’den
+Trileçe|Sütlü tatlı|Balkanlardan, karamelli kek
+Kestane şekeri|Şekerleme|Bursa’dan
+Cezerye|Şekerleme|Mersin’den, havuçlu
+Ayran|İçecek|Köpüklü ve tuzlu
+Şalgam|İçecek|Adana’dan, mor renkli
+Boza|İçecek|Kış gecesi, leblebili
+Salep|İçecek|Orkide kökünden, tarçınlı
+Türk kahvesi|İçecek|Kırk yıl hatırı var
+Türk çayı|İçecek|İnce belli bardakta`.trim().split('\n')],
+kad:['Ünlü kadınlar','isim','kadrosunda','Ünlü kadınlar',`
+Sabiha Gökçen|Türkiye|Havacılık|Dünyanın ilk kadın savaş pilotu
+Halide Edib Adıvar|Türkiye|Edebiyat|Sinekli Bakkal’ın yazarı
+Afet İnan|Türkiye|Tarih|Cumhuriyet’in ilk tarihçilerinden
+Türkan Saylan|Türkiye|Tıp|Cüzzamla mücadele ve kız çocuklarının eğitimi
+Safiye Ali|Türkiye|Tıp|Cumhuriyet’in ilk kadın doktoru
+Süreyya Ağaoğlu|Türkiye|Hukuk|Türkiye’nin ilk kadın avukatı
+Muazzez İlmiye Çığ|Türkiye|Sümeroloji|Çivi yazılı tabletleri çözdü
+Halet Çambel|Türkiye|Arkeoloji|Karatepe kazıları ve 1936 Olimpiyatları
+Feriha Sanerk|Türkiye|Emniyet|Türkiye’nin ilk kadın emniyet müdürü
+Canan Dağdeviren|Türkiye|Bilim|Giyilebilir tıbbi cihazlar geliştirdi
+Fatma Aliye|Osmanlı|Edebiyat|50 liralık banknotta portresi var
+Adalet Ağaoğlu|Türkiye|Edebiyat|Ölmeye Yatmak’ın yazarı
+Elif Şafak|Türkiye|Edebiyat|Aşk romanının yazarı
+Ayşe Kulin|Türkiye|Edebiyat|Nefes Nefese’nin yazarı
+Sevgi Soysal|Türkiye|Edebiyat|Yenişehir’de Bir Öğle Vakti’nin yazarı
+Gülten Akın|Türkiye|Şiir|Şiirleri türkü gibi bestelendi
+Füreya Koral|Türkiye|Seramik|İlk kadın seramik sanatçılarından
+Fahrelnissa Zeid|Türkiye|Resim|Dev soyut tablolar
+Mihri Müşfik|Osmanlı|Resim|Kız güzel sanatlar okulunun öncüsü
+İdil Biret|Türkiye|Piyano|Adına çıkarılan yasayla yurt dışında okudu
+Suna Kan|Türkiye|Keman|Harika çocuk yasasıyla yetişti
+Leyla Gencer|Türkiye|Opera|Lakabı “La Diva Turca”
+Semiha Berksoy|Türkiye|Opera|İlk Türk operasında sahneye çıktı
+Meriç Sümen|Türkiye|Bale|Bolşoy’da dans eden Türk balerin
+Yıldız Kenter|Türkiye|Tiyatro|Kendi adını taşıyan tiyatroyu kurdu
+Bedia Muvahhit|Türkiye|Tiyatro|Sahneye çıkan ilk Müslüman Türk kadınlardan
+Afife Jale|Osmanlı|Tiyatro|Adına tiyatro ödülleri veriliyor
+Gülriz Sururi|Türkiye|Tiyatro|Keşanlı Ali Destanı’nın Zilha’sı
+Adile Naşit|Türkiye|Sinema|Hababam Sınıfı’nın Hafize Ana’sı
+Türkan Şoray|Türkiye|Sinema|Lakabı “Sultan”
+Fatma Girik|Türkiye|Sinema|Keşanlı Ali Destanı filmi
+Hülya Koçyiğit|Türkiye|Sinema|Susuz Yaz filmiyle parladı
+Filiz Akın|Türkiye|Sinema|Yeşilçam’ın dört büyük kadın yıldızından
+Perran Kutman|Türkiye|Televizyon|Perihan Abla dizisi
+Demet Akbağ|Türkiye|Tiyatro ve sinema|Vizontele filmi
+Gülse Birsel|Türkiye|Senaryo|Avrupa Yakası’nın yazarı
+Beren Saat|Türkiye|Televizyon|Aşk-ı Memnu’nun Bihter’i
+Tuba Büyüküstün|Türkiye|Televizyon|Kara Para Aşk dizisi
+Bergüzar Korel|Türkiye|Televizyon|Binbir Gece’nin Şehrazat’ı
+Meryem Uzerli|Türkiye|Televizyon|Muhteşem Yüzyıl’ın Hürrem’i
+Hande Erçel|Türkiye|Televizyon|Sen Çal Kapımı’nın Eda’sı
+Demet Özdemir|Türkiye|Televizyon|Erkenci Kuş’un Sanem’i
+Serenay Sarıkaya|Türkiye|Televizyon|Medcezir’in Mira’sı
+Hazal Kaya|Türkiye|Televizyon|Adını Feriha Koydum
+Farah Zeynep Abdullah|Türkiye|Sinema|Bergen filminin başrolü
+Nurgül Yeşilçay|Türkiye|Sinema|Asmalı Konak’ın Bahar’ı
+Sezen Aksu|Türkiye|Müzik|Lakabı “Minik Serçe”
+Ajda Pekkan|Türkiye|Müzik|Lakabı “Süperstar”
+Nilüfer|Türkiye|Müzik|Dünya Dönüyor şarkısı
+Sertab Erener|Türkiye|Müzik|2003 Eurovision birinciliği
+Hadise|Türkiye|Müzik|2009’da Düm Tek Tek ile Eurovision’da
+Şebnem Ferah|Türkiye|Rock müzik|Sil Baştan şarkısı
+Selda Bağcan|Türkiye|Müzik|Yuh Yuh türküsü
+Müzeyyen Senar|Türkiye|Müzik|Cumhuriyet’in Divası
+Safiye Ayla|Türkiye|Müzik|Atatürk’ün huzurunda söyledi
+Bergen|Türkiye|Arabesk müzik|Acıların Kadını
+Gülşen|Türkiye|Müzik|Bangır Bangır şarkısı
+Sıla|Türkiye|Müzik|Kafa şarkısı
+Göksel|Türkiye|Müzik|Depresyondayım şarkısı
+Candan Erçetin|Türkiye|Müzik|Yalan şarkısı
+Aleyna Tilki|Türkiye|Müzik|Cevapsız Çınlama
+Zeynep Bastık|Türkiye|Müzik|Yeniden yorumlarıyla ünlendi
+Nurcan Taylan|Türkiye|Halter|2004 olimpiyat şampiyonu
+Busenaz Sürmeneli|Türkiye|Boks|2020 olimpiyat şampiyonu
+Buse Naz Çakıroğlu|Türkiye|Boks|İki olimpiyat gümüş madalyası
+Şevval İlayda Tarhan|Türkiye|Atıcılık|2024’te karma takım gümüş madalyası
+Eda Erdem|Türkiye|Voleybol|Filenin Sultanları’nın kaptanı
+Melissa Vargas|Türkiye|Voleybol|2023 Uluslar Ligi’nin en değerli oyuncusu
+Zehra Güneş|Türkiye|Voleybol|Millî takımın orta oyuncusu
+Ebrar Karakurt|Türkiye|Voleybol|2023 Avrupa şampiyonu smaçör
+Neslihan Demir|Türkiye|Voleybol|2012 Olimpiyatları’nda bayrak taşıdı
+Neslihan Yiğit|Türkiye|Badminton|Türkiye’yi olimpiyatta temsil etti
+Zeynep Sönmez|Türkiye|Tenis|2024’te WTA turnuvası kazandı
+Yasemin Dalkılıç|Türkiye|Serbest dalış|Dünya rekortmeni dalgıç
+Marie Curie|Polonya ve Fransa|Bilim|İki ayrı dalda Nobel aldı
+Ada Lovelace|İngiltere|Matematik|İlk bilgisayar programcısı sayılır
+Rosalind Franklin|İngiltere|Bilim|DNA’nın yapısını gösteren fotoğraf
+Jane Goodall|İngiltere|Bilim|Şempanze araştırmaları
+Katherine Johnson|ABD|Matematik|NASA uçuşlarının hesabını yaptı
+Valentina Tereşkova|Sovyetler Birliği|Uzay|Uzaya çıkan ilk kadın
+Sally Ride|ABD|Uzay|Uzaya çıkan ilk Amerikalı kadın
+Amelia Earhart|ABD|Havacılık|Atlas Okyanusu’nu tek başına geçen ilk kadın pilot
+Hypatia|Mısır|Matematik ve felsefe|Antik İskenderiye’nin bilgini
+Florence Nightingale|İngiltere|Hemşirelik|Selimiye Kışlası’nda yaralılara baktı
+Kleopatra|Mısır|Hükümdarlık|Ptolemaios hanedanının son hükümdarı
+I. Elizabeth|İngiltere|Hükümdarlık|İspanyol Armadası’nı yenen kraliçe
+Hürrem Sultan|Osmanlı|Saray|Kanuni’nin nikâhlı eşi
+Jeanne d’Arc|Fransa|Askerlik|Orléans kuşatmasının kahramanı
+Rosa Parks|ABD|İnsan hakları|Otobüste yerini vermedi
+Rahibe Teresa|Arnavut kökenli|Yardım|Kalküta’da yoksullara baktı
+Malala Yusufzay|Pakistan|Eğitim hakkı|En genç Nobel ödüllü
+Anne Frank|Almanya|Edebiyat|Saklanırken tuttuğu günlük
+Frida Kahlo|Meksika|Resim|Otoportreleriyle tanınır
+Coco Chanel|Fransa|Moda|Küçük siyah elbise ve 5 numaralı parfüm
+Agatha Christie|İngiltere|Edebiyat|Hercule Poirot’nun yaratıcısı
+Jane Austen|İngiltere|Edebiyat|Gurur ve Önyargı’nın yazarı
+Virginia Woolf|İngiltere|Edebiyat|Mrs. Dalloway’in yazarı
+J. K. Rowling|İngiltere|Edebiyat|Harry Potter’ın yazarı
+Mary Shelley|İngiltere|Edebiyat|Frankenstein’ın yazarı
+Marilyn Monroe|ABD|Sinema|Bazıları Sıcak Sever filmi
+Audrey Hepburn|İngiltere|Sinema|Tiffany’de Kahvaltı filmi
+Meryl Streep|ABD|Sinema|Üç Oscar ve Şeytan Marka Giyer
+Angelina Jolie|ABD|Sinema|Lara Croft rolü
+Julia Roberts|ABD|Sinema|Özel Bir Kadın filmi
+Nicole Kidman|Avustralya|Sinema|Saatler filmiyle Oscar
+Kate Winslet|İngiltere|Sinema|Titanik’in Rose’u
+Emma Watson|İngiltere|Sinema|Hermione rolü
+Scarlett Johansson|ABD|Sinema|Kara Dul rolü
+Margot Robbie|Avustralya|Sinema|Barbie filminin başrolü
+Natalie Portman|İsrail ve ABD|Sinema|Siyah Kuğu filmiyle Oscar
+Charlize Theron|Güney Afrika|Sinema|Cani filmiyle Oscar
+Penélope Cruz|İspanya|Sinema|Volver filmi
+Zendaya|ABD|Sinema|Euphoria dizisi ve Dune filmi
+Oprah Winfrey|ABD|Televizyon|En ünlü sohbet programlarından biri
+Madonna|ABD|Müzik|Popun Kraliçesi
+Beyoncé|ABD|Müzik|Eski Destiny’s Child üyesi
+Rihanna|Barbados|Müzik|Umbrella şarkısı
+Taylor Swift|ABD|Müzik|Eras konser turu
+Adele|İngiltere|Müzik|Hello şarkısı
+Lady Gaga|ABD|Müzik|Bad Romance şarkısı
+Shakira|Kolombiya|Müzik|Waka Waka şarkısı
+Céline Dion|Kanada|Müzik|Titanik filminin şarkısı
+Whitney Houston|ABD|Müzik|Bodyguard filmi
+Amy Winehouse|İngiltere|Müzik|Rehab şarkısı
+Édith Piaf|Fransa|Müzik|La Vie en rose
+Dua Lipa|İngiltere|Müzik|Levitating şarkısı
+Billie Eilish|ABD|Müzik|Bad Guy şarkısı
+Serena Williams|ABD|Tenis|23 büyük turnuva şampiyonluğu
+Steffi Graf|Almanya|Tenis|1988’de altın slam yaptı
+Maria Şarapova|Rusya|Tenis|17 yaşında Wimbledon şampiyonu
+Iga Świątek|Polonya|Tenis|Toprak kortta defalarca Roland Garros şampiyonu
+Simone Biles|ABD|Jimnastik|Yedi olimpiyat altını
+Nadia Comăneci|Romanya|Jimnastik|Olimpiyat tarihinin ilk tam 10 puanı
+Yelena İsinbayeva|Rusya|Atletizm|Sırıkla atlama dünya rekortmeni
+Marta|Brezilya|Futbol|Kadınlar Dünya Kupası’nın en golcüsü
+Alexia Putellas|İspanya|Futbol|2021 ve 2022 Altın Top ödülü`.trim().split('\n')],
+rap:['Türk rapçiler','rapçi','kadrosunda','Rapçi mezatı',`
+Ceza|Şarkısı=Holocaust|Şehri=İstanbul|Geçmişi=Nefret grubunun yarısı
+Sagopa Kajmer|Şarkısı=Baytar|Şehri=Samsun|Eski adı=Silahsız Kuvvet
+Kolera|Geçmişi=Sagopa Kajmer’le ortak albümler|Özelliği=Kadın rapçilerin öncülerinden
+Dr. Fuchs|Geçmişi=Nefret grubunun yarısı|Dönemi=1990’lar
+Fuat Ergin|Şehri=Berlin|Dönemi=1990’lar, ilk kuşak
+Ayben|Albümü=Sensin O|Şehri=İstanbul|Özelliği=Ceza’nın kız kardeşi
+Sultana|Şarkısı=Kuşu Kalkmaz|Özelliği=Kadın rapçilerin öncülerinden
+Ezhel|Şarkısı=Şehrimin Tadı|Şehri=Ankara|Ortağı=Murda
+Gazapizm|Şarkısı=Heyecanı Yok|Şehri=İzmir|Özelliği=Çukur dizisinde şarkısı çaldı
+Norm Ender|Şarkısı=Mekanın Sahibi|Şehri=İzmir|Dönemi=2000’lerden bugüne
+Şanışer|Şarkısı=Susamam|Özelliği=Çok sesli toplumsal şarkının öncüsü
+Hidra|Şarkısı=Ölüme İnat|Albümü=Hedefte
+Contra|Şarkısı=Zebani|Şehri=İzmir
+Anıl Piyancı|Şehri=İzmir|Ekibi=Yeşil Oda
+Saian|Şarkısı=Feleğin Çemberine 40 Kurşun|Özelliği=Şiir gibi sözler
+Sansar Salvo|Şehri=İstanbul|Özelliği=Sert ve protest sözler
+Patron|Şarkısı=Yarım Kalan Sigara|Özelliği=Duygusal şarkılar
+No.1|Şarkısı=Hiç Işık Yok|Ortağı=Melek Mosso
+Khontkar|Şehri=İzmir|Ekibi=RedKeys Music
+Şehinşah|Şarkısı=Pirana|Şehri=İstanbul
+Ben Fero|Şarkısı=Demet Akalın|Albümü=Orman Kanunları
+Uzi|Şarkısı=Makina|Albümü=Kan|Ortağı=Motive
+Motive|Şarkısı=22|Albümü=Romantik|Ortağı=Uzi
+Murda|Şarkısı=AYA|Şehri=Amsterdam|Ortağı=Ezhel
+Çakal|Şarkısı=Mahvettim|Ortağı=Reckol
+Reckol|Şarkısı=MinatoxKushina|Ortağı=Çakal
+Lvbel C5|Şarkısı=HAVHAVHAV|Ortağı=Akdo
+Akdo|Şarkısı=Peki Peki|Ortağı=Lvbel C5
+Blok3|Şarkısı=Affetmem|Diğer şarkısı=Sebebi Yar
+Batuflex|Şarkısı=Burada Sokaklar|Dönemi=2020’ler
+Ati242|Şarkısı=Değişmene Rağmen|Albümü=Rüya
+Semicenk|Şarkısı=Çıkmaz Bir Sokakta|Özelliği=2023’te Spotify’da en çok dinlenen Türk
+Wegh|Şarkısı=Güldüğün Gün|Ortağı=Cashflow
+Cashflow|Şarkısı=9mm|Ortağı=Wegh
+Heijan & Muti|Şarkısı=Aynen|Türü=İki kişilik ekip
+Canbay & Wolker|Şarkısı=Düşmez Kalkmaz|Türü=İki kişilik ekip
+Organize|Şarkısı=Ortam|Diğer şarkısı=Vur
+Sefo|Şarkısı=Bilmem Mi?|Özelliği=Melodik tarz
+Alizade|Ortağı=Lvbel C5|Özelliği=Yeni kuşak kadın rapçi
+Lil Zey|Dönemi=2020’ler|Özelliği=Yeni kuşak kadın rapçi
+Mero|Şarkısı=Baller Los|Ülkesi=Almanya
+Summer Cem|Şarkısı=Tamam Tamam|Ülkesi=Almanya
+Eko Fresh|Şehri=Köln|Özelliği=Almanca ve Türkçe rap
+Ufo361|Şehri=Berlin|Ekibi=Stay High
+Apache 207|Şarkısı=Roller|Ülkesi=Almanya
+Kool Savaş|Şehri=Berlin|Şarkısı=King of Rap
+Killa Hakan|Şehri=Berlin, Kreuzberg|Geçmişi=Islamic Force üyesi
+Massaka|Şehri=Berlin|Özelliği=Sert sokak rapi
+Cartel|Ülkesi=Almanya|Türü=Grup|Özelliği=1995’te Türkiye’yi rapla tanıştırdı
+Erci E|Şehri=Berlin|Geçmişi=Cartel üyesi
+Karakan|Ülkesi=Almanya|Geçmişi=Cartel’i oluşturan gruplardan
+Islamic Force|Şehri=Berlin|Türü=Grup|Kurucusu=Boe B
+Boe B|Şehri=Berlin|Geçmişi=Islamic Force kurucusu
+Defkhan|Ülkesi=Almanya|Ortak şarkısı=Susamam
+Tahribad-ı İsyan|Şehri=İstanbul, Sulukule|Türü=Grup
+Hayki|Ortak şarkısı=Susamam|Dönemi=2010’lar
+Server Uraz|Ortak şarkısı=Susamam|Dönemi=2010’lar
+Ege Çubukçu|Şarkısı=Yaz Geldi|Dönemi=2000’ler
+Farazi V Kayra|Türü=İki kişilik ekip|Özelliği=Edebî sözler
+Da Poet|Özelliği=Hem rapçi hem prodüktör|Dönemi=2000’lerden bugüne
+Tankurt Manas|Özelliği=Çok hızlı rap|Geçmişi=O Ses Türkiye finalisti
+Ethnique Punch|Şehri=Eskişehir|Özelliği=Deneysel, doğu ezgili
+Baneva|Şehri=Ankara|Dönemi=2010’lar
+90BPM|Türü=Grup|Projesi=Aydabir
+Mode XL|Şehri=Ankara|Türü=Grup
+Yener Çevik|Şehri=İzmir|Özelliği=Rap ile arabeski birleştirir
+Ceg|Şarkısı=Mahmut Tuncer|Dönemi=2010’lar`.trim().split('\n')],
+thm:['Türk halk müziği','sanatçı','kadrosunda','Türkü mezatı',`
+Âşık Veysel|Türküsü=Uzun İnce Bir Yoldayım|Yöresi=Sivas|Özelliği=Görme engelli halk ozanı
+Neşet Ertaş|Türküsü=Gönül Dağı|Yöresi=Kırşehir|Lakabı=Bozkırın Tezenesi
+Muharrem Ertaş|Yöresi=Kırşehir|Özelliği=Oğlu da büyük bir bozlak ustası
+Çekiç Ali|Yöresi=Kırşehir|Özelliği=Bozlak ustası
+Hacı Taşan|Yöresi=Kırıkkale, Keskin|Özelliği=Bozlak ustası
+Âşık Mahzuni Şerif|Türküsü=İşte Gidiyorum Çeşm-i Siyahım|Yöresi=Kahramanmaraş
+Ali Ekber Çiçek|Türküsü=Haydar Haydar|Yöresi=Erzincan
+Davut Sulari|Yöresi=Erzincan|Özelliği=Gezgin halk ozanı
+Muzaffer Sarısözen|Yöresi=Sivas|Özelliği=Yurttan Sesler korosunu kurdu
+Nida Tüfekçi|Yöresi=Yozgat|Özelliği=Derlemeci ve bağlama ustası
+Neriman Altındağ Tüfekçi|Kurumu=Ankara Radyosu|Özelliği=Kadın bağlama sanatçılarının öncüsü
+Arif Sağ|Yöresi=Erzurum|Albümü=Muhabbet dizisi
+Musa Eroğlu|Türküsü=Mihriban|Yöresi=Mersin
+Yavuz Top|Albümü=Muhabbet dizisi|Çalgısı=Bağlama
+Muhlis Akarsu|Yöresi=Sivas|Albümü=Muhabbet dizisi
+Sabahat Akkiraz|Yöresi=Sivas|Özelliği=Deyişleri elektronik müzikle de buluşturdu
+Belkıs Akkale|Türküsü=Dadey|Dönemi=1980’lerin yıldızı
+Selda Bağcan|Türküsü=Yuh Yuh|Dönemi=1970’lerden bugüne
+Ruhi Su|Yöresi=Van doğumlu|Özelliği=Opera eğitimli bas ses
+Zara|Türü=Kadın sanatçı|Sahne adı=Sivas’ın bir ilçesi
+Yavuz Bingöl|Türküsü=Turnalar|Özelliği=Aynı zamanda oyuncu
+Kubat|Yetiştiği ülke=Belçika|Özelliği=Türküleri pop düzenlemeyle söyler
+Cengiz Özkan|Türküsü=Kırmızı Buğday|Özelliği=Sade bağlamalı yorum
+Erkan Oğur|Çalgısı=Perdesiz gitar ve kopuz|Albümü=Gülün Kokusu Vardı
+İsmail Hakkı Demircioğlu|Albümü=Gülün Kokusu Vardı|Ortağı=Erkan Oğur
+Erdal Erzincan|Yöresi=Erzurum|Ortağı=İranlı kemençeci Kayhan Kalhor
+Tolga Sağ|Çalgısı=Bağlama|Özelliği=Babası da bağlama ustası
+Güler Duman|Çalgısı=Bağlama|Dönemi=1980’lerden bugüne
+Gülay|Türküsü=Cesaretin Var mı Aşka|Türü=Kadın sanatçı
+Kıvırcık Ali|Türküsü=Gül Tükendi Ben Tükendim|Dönemi=2000’ler
+Volkan Konak|Şarkısı=Cerrahpaşa|Yöresi=Trabzon|Lakabı=Kuzeyin Oğlu
+Kâzım Koyuncu|Yöresi=Artvin|Eski grubu=Zuğaşi Berepe
+Erkan Ocaklı|Yöresi=Trabzon|Dönemi=1970’lerin Karadenizlisi
+Fuat Saka|Yöresi=Trabzon|Albümü=Lazutlar
+Resul Dindar|Yöresi=Karadeniz|Eski grubu=Karmate
+Şevval Sam|Albümü=Karadeniz|Özelliği=Aynı zamanda oyuncu
+Gökhan Birben|Yöresi=Rize|Özelliği=Hemşin ezgileri
+Ayşenur Kolivar|Yöresi=Rize|Özelliği=Karadeniz’in çok dilli ezgileri
+Ekin Uzunlar|Yöresi=Karadeniz|Dönemi=2010’lardan bugüne
+Cimilli İbo|Yöresi=Rize|Özelliği=Horon havaları
+Picoğlu Osman|Yöresi=Giresun, Görele|Çalgısı=Kemençe
+Kâtip Şadi|Yöresi=Giresun, Görele|Çalgısı=Kemençe
+İbrahim Tatlıses|Türküsü=Ayağında Kundura|Yöresi=Şanlıurfa|Lakabı=İmparator
+Kazancı Bedih|Yöresi=Şanlıurfa|Özelliği=Sıra gecelerinin gazelhanı
+Mehmet Özbek|Yöresi=Şanlıurfa|Özelliği=Derlemeci ve koro şefi
+Nuri Sesigüzel|Yöresi=Şanlıurfa|Özelliği=Yeşilçam filmlerinde oynadı
+Mahmut Tuncer|Yöresi=Şanlıurfa|Özelliği=Halayların aranan ismi
+Celal Güzelses|Yöresi=Diyarbakır|Lakabı=Şark Bülbülü
+Burhan Çaçan|Yöresi=Ağrı|Dönemi=1980’ler ve 1990’lar
+Selahattin Alpay|Yöresi=Malatya|Dönemi=1970’lerden bugüne
+Esat Kabaklı|Yöresi=Elazığ|Özelliği=Harput havaları da söyler
+Enver Demirbağ|Yöresi=Elazığ|Özelliği=Harput gazelhanı
+Raci Alkır|Yöresi=Erzurum|Özelliği=Yöresinin ağır havaları
+Nuray Hafiftaş|Yöresi=Ardahan|Türü=Kadın sanatçı
+Bedia Akartürk|Yöresi=İzmir, Ödemiş|Dönemi=1960’lardan bugüne
+Özay Gönlüm|Yöresi=Denizli|Çalgısı=Üç sazı birleştiren “Yaren”
+Talip Özkan|Yöresi=Denizli|Özelliği=Bağlamayı Paris’e taşıdı
+Hisarlı Ahmet|Yöresi=Kütahya|Özelliği=Yöresinin en bilinen kaynak kişisi
+Ramazan Güngör|Yöresi=Muğla, Fethiye|Çalgısı=Üç telli kopuz
+Sümer Ezgü|Yöresi=Burdur|Özelliği=Teke yöresi havaları
+Hasan Mutlucan|Türküsü=Yine de Şahlanıyor|Özelliği=Kahramanlık türküleri
+Arif Şentürk|Türküsü=Deryalar|Yöresi=Rumeli
+Suzan Kardeş|Yöresi=Rumeli|Özelliği=Balkan ezgileri
+Tamburacı Osman Pehlivan|Yöresi=Rumeli|Dönemi=20. yüzyılın başı
+Bayram Aracı|Yöresi=Ankara|Çalgısı=Bağlama
+Oğuz Yılmaz|Şarkısı=Çekirge|Yöresi=Ankara
+Ahmet Gazi Ayhan|Yöresi=Kayseri|Özelliği=Yöresinin türkülerini radyoya taşıdı
+Murat Çobanoğlu|Türküsü=Kiziroğlu Mustafa Bey|Yöresi=Kars|Özelliği=Atışma ustası
+Şeref Taşlıova|Yöresi=Kars|Özelliği=Âşıklık geleneğinin ustası
+Âşık Reyhani|Yöresi=Erzurum|Özelliği=Atışma ustası
+Âşık Şenlik|Yöresi=Çıldır|Dönemi=19. yüzyıl
+Âşık Daimi|Türküsü=Ne Ağlarsın Benim Zülfü Siyahım|Yöresi=Erzincan
+Âşık İhsani|Yöresi=Diyarbakır|Özelliği=Uzun saçlı, muhalif ozan
+Ali Kızıltuğ|Yöresi=Sivas|Özelliği=Gurbet türküleri
+Feyzullah Çınar|Yöresi=Sivas|Özelliği=Deyişler
+Nesimi Çimen|Çalgısı=Cura|Özelliği=Deyişler
+Hasret Gültekin|Yöresi=Sivas|Çalgısı=Bağlama, şelpe tekniği
+Emre Saltık|Yöresi=Tunceli|Çalgısı=Bağlama
+Aynur Doğan|Şarkısı=Keçe Kurdan|Yöresi=Tunceli
+Kardeş Türküler|Türü=Topluluk|Özelliği=Anadolu’nun birçok dilinde söyler
+Pir Sultan Abdal|Yöresi=Sivas|Dönemi=16. yüzyıl
+Karacaoğlan|Yöresi=Toroslar|Dönemi=17. yüzyıl
+Dadaloğlu|Dizesi=Ferman padişahın, dağlar bizimdir|Dönemi=19. yüzyıl
+Köroğlu|Yöresi=Bolu|Dizesi=Benden selam olsun Bolu Beyi’ne`.trim().split('\n')],
+lol:['League of Legends','şampiyon','takımında','Şampiyon mezatı',`
+Aatrox|Runeterra|Dövüşçü|Kılıca hapsedilmiş Darkin
+Ahri|İyonya|Büyücü|Dokuz kuyruklu tilki
+Akali|İyonya|Suikastçı|Sis bombası atan asi ninja
+Akshan|Shurima|Nişancı|Kancalı ipiyle sallanan kahraman
+Alistar|Runeterra|Tank|Zincirlerini kırmış boğa
+Ambessa|Noxus|Dövüşçü|Medarda ailesinin savaş lordu
+Amumu|Shurima|Tank|Arkadaş arayan hüzünlü mumya
+Anivia|Freljord|Büyücü|Ölünce yumurtaya dönen buz kuşu
+Annie|Runeterra|Büyücü|Oyuncak ayısı canlanan küçük kız
+Aphelios|Targon|Nişancı|Beş ay silahı kullanan sessiz savaşçı
+Ashe|Freljord|Nişancı|Buz oklu kraliçe
+Aurelion Sol|Targon|Büyücü|Yıldızları yaratan ejderha
+Aurora|Freljord|Büyücü|Ruhlar âlemini gören tavşan kulaklı cadı
+Azir|Shurima|Büyücü|Kum askerlerine hükmeden imparator
+Bard|Runeterra|Destek|Çan toplayan kozmik gezgin
+Bel'Veth|Hiçlik|Dövüşçü|Hiçlik’in vatoz biçimli imparatoriçesi
+Blitzcrank|Zaun|Tank|Kolunu fırlatıp çeken buhar robotu
+Brand|Freljord|Büyücü|Baştan ayağa yanan adam
+Braum|Freljord|Destek|Kapı kalkanlı, koca bıyıklı
+Briar|Noxus|Dövüşçü|Ayakları prangalı, kana aç deney
+Caitlyn|Piltover|Nişancı|Keskin nişancı şerif
+Camille|Piltover|Dövüşçü|Bacakları bıçak olan ajan
+Cassiopeia|Noxus|Büyücü|Bakışı taşa çeviren yılan kadın
+Cho'Gath|Hiçlik|Tank|Yedikçe büyüyen canavar
+Corki|Bandle Şehri|Nişancı|Bıyıklı pilot
+Darius|Noxus|Dövüşçü|Baltalı komutan, kardeşi de ünlü
+Diana|Targon|Dövüşçü|Ayın savaşçısı
+Dr. Mundo|Zaun|Tank|Kendini hekim sanan mor dev
+Draven|Noxus|Nişancı|Balta çeviren şov meraklısı
+Ekko|Zaun|Suikastçı|Zamanı geri saran genç mucit
+Elise|Gölge Adalar|Büyücü|Örümceğe dönüşen kadın
+Evelynn|Runeterra|Suikastçı|Acıyla beslenen görünmez iblis
+Ezreal|Piltover|Nişancı|Sihirli eldivenli kâşif
+Fiddlesticks|Runeterra|Büyücü|Kargalı korkuluk
+Fiora|Demacia|Dövüşçü|Zayıf nokta arayan düellocu
+Fizz|Bilgewater|Suikastçı|Zıpkınlı, köpek balığı çağıran afacan
+Galio|Demacia|Tank|Büyüyle canlanan dev heykel
+Gangplank|Bilgewater|Dövüşçü|Portakal yiyen, fıçı patlatan korsan
+Garen|Demacia|Dövüşçü|Kılıcıyla fırıl fırıl dönen asker
+Gnar|Freljord|Dövüşçü|Kızınca devleşen tarih öncesi yavru
+Gragas|Freljord|Dövüşçü|Fıçı yuvarlayan içki ustası
+Graves|Bilgewater|Nişancı|Purolu, pompalı tüfekli kanun kaçağı
+Gwen|Gölge Adalar|Dövüşçü|Dev makaslı canlı oyuncak bebek
+Hecarim|Gölge Adalar|Dövüşçü|Hayalet at adam
+Heimerdinger|Piltover|Büyücü|Taret kuran koca kafalı profesör
+Hwei|İyonya|Büyücü|Duygularını fırçayla büyüye çeviren ressam
+Illaoi|Bilgewater|Dövüşçü|Dokunaçlı tanrının rahibesi
+Irelia|İyonya|Dövüşçü|Uçan bıçaklarla dans eden direnişçi
+Ivern|İyonya|Destek|Orman hayvanlarının ağaç dostu
+Janna|Zaun|Destek|Rüzgârın ruhu
+Jarvan IV|Demacia|Dövüşçü|Mızraklı ve bayraklı kral
+Jax|Icathia|Dövüşçü|Fener direğiyle dövüşen silah ustası
+Jayce|Piltover|Dövüşçü|Çekici topa dönüşen mucit
+Jhin|İyonya|Nişancı|Dört sayısına takıntılı katil
+Jinx|Zaun|Nişancı|Mavi örgülü, roketatarlı çılgın
+K'Sante|Nazumah|Tank|Gururlu canavar avcısı
+Kai'Sa|Shurima|Nişancı|Canlı zırhıyla Hiçlik’ten sağ çıktı
+Kalista|Gölge Adalar|Nişancı|Hainlerden öç alan mızraklı ruh
+Karma|İyonya|Büyücü|Yeniden doğan bilge ruh
+Karthus|Gölge Adalar|Büyücü|Ağıdıyla bütün haritayı vuran ölümsüz
+Kassadin|Shurima|Suikastçı|Işınlanan, kızı da Hiçlik’te kaybolan savaşçı
+Katarina|Noxus|Suikastçı|Kızıl saçlı hançer ustası
+Kayle|Demacia|Dövüşçü|Adalet dağıtan kanatlı, ikizi düşman
+Kayn|İyonya|Suikastçı|Konuşan Darkin tırpanı taşır
+Kennen|İyonya|Büyücü|Yıldırım saçan minik ninja
+Kha'Zix|Hiçlik|Suikastçı|Evrim geçiren böceksi avcı
+Kindred|Runeterra|Nişancı|Kuzu ile Kurt, ölümün iki yüzü
+Kled|Noxus|Dövüşçü|Korkak kertenkelesine binen huysuz
+Kog'Maw|Hiçlik|Nişancı|Asit tüküren obur yavru
+LeBlanc|Noxus|Suikastçı|Kendi kopyasını çıkaran gizemli kadın
+Lee Sin|İyonya|Dövüşçü|Gözleri görmeyen keşiş
+Leona|Targon|Tank|Güneşin kalkanlı savaşçısı
+Lillia|İyonya|Dövüşçü|Uyutan utangaç geyik kız
+Lissandra|Freljord|Büyücü|Buzun kör cadısı
+Locke|Demacia|Suikastçı|Şeytan çıkarıcı
+Lucian|Demacia|Nişancı|Eşiyle birlikte hortlak avlayan çift tabancalı
+Lulu|Bandle Şehri|Destek|Düşmanı sevimli hayvana çeviren peri dostu
+Lux|Demacia|Büyücü|Işık büyücüsü, ağabeyi ünlü asker
+Malphite|Ixtal|Tank|Yaşayan kaya parçası
+Malzahar|Shurima|Büyücü|Hiçlik’in kâhini
+Maokai|Gölge Adalar|Tank|Fidan fırlatan öfkeli ağaç
+Master Yi|İyonya|Suikastçı|Yedi gözlüklü kılıç üstadı
+Mel|Noxus|Büyücü|Altın ışıklı, saldırıyı geri yansıtan diplomat
+Milio|Ixtal|Destek|İyileştiren ateşli çocuk
+Miss Fortune|Bilgewater|Nişancı|Kızıl saçlı, çift tabancalı ödül avcısı
+Mordekaiser|Noxus|Dövüşçü|Rakibini ölüler diyarına çeken zırhlı
+Morgana|Demacia|Büyücü|Düşmüş, zincirleyen kanatlı
+Naafiri|Shurima|Suikastçı|Darkin ruhlu köpek sürüsü
+Nami|Runeterra|Destek|Dalga çağıran denizkızı
+Nasus|Shurima|Dövüşçü|Çakal başlı, vurdukça güçlenen bilgin
+Nautilus|Bilgewater|Tank|Çapalı batık dalgıç
+Neeko|Ixtal|Büyücü|Arkadaş kılığına giren bukalemun kız
+Nidalee|Ixtal|Suikastçı|Pumaya dönüşen mızrakçı
+Nilah|Bilgewater|Dövüşçü|Su kırbaçlı, hep neşeli savaşçı
+Nocturne|Runeterra|Suikastçı|Işıkları söndüren kâbus
+Nunu & Willump|Freljord|Tank|Çocuk ile yetinin kartopu
+Olaf|Freljord|Dövüşçü|Durdurulamayan balta fırlatıcı
+Orianna|Piltover|Büyücü|Topuyla dans eden mekanik kız
+Ornn|Freljord|Tank|Koç başlı demirci yarı tanrı
+Pantheon|Targon|Dövüşçü|Gökten inen mızraklı ve kalkanlı
+Poppy|Demacia|Tank|Koca çekiçli minik kahraman
+Pyke|Bilgewater|Destek|İntikam listesi tutan hayalet zıpkıncı
+Qiyana|Ixtal|Suikastçı|Dev halkalı kibirli prenses
+Quinn|Demacia|Nişancı|Kartalıyla gezen izci
+Rakan|İyonya|Destek|Tüylü, sevgilisi de oyunda olan dansçı
+Rammus|Shurima|Tank|Yuvarlanan armadillo, “Tamam”
+Rek'Sai|Hiçlik|Dövüşçü|Toprağın altında tünel kazan
+Rell|Noxus|Tank|Metalden at yapan sürücü
+Renata Glasc|Zaun|Destek|Kimya baronu iş kadını
+Renekton|Shurima|Dövüşçü|Öfkeli timsah, ağabeyi bilgin
+Rengar|Ixtal|Suikastçı|Çalıdan atlayan aslan avcı
+Riven|Noxus|Dövüşçü|Kırık kılıçlı sürgün
+Rumble|Bandle Şehri|Dövüşçü|Ev yapımı robot süren yordle
+Ryze|Runeterra|Büyücü|Mavi tenli, rünlerin peşinde
+Samira|Noxus|Nişancı|Göz bantlı, stil puanı toplayan
+Sejuani|Freljord|Tank|Yaban domuzuna binen savaşçı
+Senna|Runeterra|Destek|Fenere hapsolup geri dönen dev silahlı
+Seraphine|Piltover|Büyücü|Sahnesi uçan pembe saçlı şarkıcı
+Sett|İyonya|Dövüşçü|Dövüş çukurunun yumruklu patronu
+Shaco|Runeterra|Suikastçı|Kutu bırakan iblis soytarı
+Shen|İyonya|Tank|Kalkanla dostunun yanına ışınlanan ninja
+Shyvana|Demacia|Dövüşçü|Yarı insan yarı ejderha
+Singed|Zaun|Tank|Zehirli iz bırakan kimyager
+Sion|Noxus|Tank|Ölümden döndürülen dev savaşçı
+Sivir|Shurima|Nişancı|Dev bumeranglı paralı asker
+Skarner|Ixtal|Tank|Rakibini kapan akrep
+Smolder|Runeterra|Nişancı|Annesini çağıran yavru ejderha
+Sona|Demacia|Destek|Konuşamayan telli çalgı ustası
+Soraka|Targon|Destek|Boynuzlu yıldız şifacı
+Swain|Noxus|Büyücü|Kuzgunlu, iblis kollu lider
+Sylas|Demacia|Büyücü|Zincirli, büyü çalan mahkûm
+Syndra|İyonya|Büyücü|Karanlık küreler savuran
+Tahm Kench|Bilgewater|Tank|Dostunu bile yutan yayın balığı
+Taliyah|Shurima|Büyücü|Taş dokuyan genç kız
+Talon|Noxus|Suikastçı|Duvarlardan atlayan gizli bıçak
+Taric|Targon|Destek|Mücevherli, ışıltılı koruyucu
+Teemo|Bandle Şehri|Nişancı|Zehirli mantar döşeyen izci
+Thresh|Gölge Adalar|Destek|Fenerli, kancalı ruh gardiyanı
+Tristana|Bandle Şehri|Nişancı|Roketle zıplayan minik topçu
+Trundle|Freljord|Dövüşçü|Buzdan sopalı trol kral
+Tryndamere|Freljord|Dövüşçü|Ölmeyi reddeden barbar
+Twisted Fate|Bilgewater|Büyücü|Kart atan kumarbaz
+Twitch|Zaun|Nişancı|Arbaletli zehirli sıçan
+Udyr|Freljord|Dövüşçü|Hayvan ruhlarıyla dövüşen şaman
+Urgot|Zaun|Dövüşçü|Dizleri silahlı, örümcek bacaklı idam mahkûmu
+Varus|İyonya|Nişancı|Darkin yayını taşıyan okçu
+Vayne|Demacia|Nişancı|Gümüş oklu gece avcısı
+Veigar|Bandle Şehri|Büyücü|Minik ama kötülüğün efendisi
+Vel'Koz|Hiçlik|Büyücü|Işın atan dev göz
+Vex|Gölge Adalar|Büyücü|Her şeyden bıkmış karamsar yordle
+Vi|Piltover|Dövüşçü|Dev eldivenli, kardeşi mavi örgülü
+Viego|Gölge Adalar|Suikastçı|Kraliçesinin yasını tutan yıkık kral
+Viktor|Zaun|Büyücü|Lazerli, makineleşmeye inanan
+Vladimir|Noxus|Büyücü|Kan büyücüsü
+Volibear|Freljord|Dövüşçü|Yıldırımlı yarı tanrı ayı
+Warwick|Zaun|Dövüşçü|Kan kokusunu izleyen kurt adam
+Wukong|İyonya|Dövüşçü|Sopalı maymun kral
+Xayah|İyonya|Nişancı|Tüylerini geri çağıran isyancı
+Xerath|Shurima|Büyücü|Saf enerjiye dönüşen eski köle
+Xin Zhao|Demacia|Dövüşçü|Krala sadık mızraklı
+Yasuo|İyonya|Dövüşçü|Rüzgâr duvarı ören gezgin kılıç ustası
+Yone|İyonya|Suikastçı|Ölümden dönen maskeli, çift kılıçlı ağabey
+Yorick|Gölge Adalar|Dövüşçü|Kürekli mezarcı keşiş
+Yunara|İyonya|Nişancı|Kinkou’nun ruhlar âleminden dönen rahibesi
+Yuumi|Bandle Şehri|Destek|Kitapla uçan kedi
+Zaahen|Runeterra|Dövüşçü|2025 sonunda gelen Darkin
+Zac|Zaun|Tank|Yeşil balçıktan kahraman
+Zed|İyonya|Suikastçı|Gölgelerin efendisi
+Zeri|Zaun|Nişancı|Elektrikli mahalle kızı
+Ziggs|Zaun|Büyücü|Bomba delisi yordle
+Zilean|Icathia|Destek|Öleni dirilten zaman bekçisi
+Zoe|Targon|Büyücü|Uyku baloncuğu atan haylaz haberci
+Zyra|Ixtal|Büyücü|Diken ve sarmaşık hükümdarı`.trim().split('\n')],
+oto:['Araba modelleri','araba','garajında','Araba mezatı',`
+Şahin|Türkiye|Sedan|Modifiyecilerin gözdesi, kuş adlı
+Doğan|Türkiye|Sedan|Kuş serisinin orta kardeşi
+Kartal|Türkiye|Station wagon|Kuş serisinin geniş bagajlısı
+Serçe|Türkiye|Sedan|Kuş serisinin en küçüğü
+124|Türkiye|Sedan|Hacı lakaplı eski efsane
+131|Türkiye|Sedan|Kuş serisinin atası
+A1|Türkiye|İki kapılı|1966’nın fiberglas gövdeli yerlisi
+STC-16|Türkiye|Spor|1970’lerin yerli spor otomobili
+Devrim|Türkiye|Sedan|1961’de benzini biten yerli
+T10X|Türkiye|SUV|Elektrikli yerli
+T10F|Türkiye|Fastback|Elektrikli yerlinin alçak gövdelisi
+Albea|İtalya|Sedan|2000’lerin taksicisi
+Egea|İtalya|Sedan|Bursa’da üretilen, denizden adını alan
+Linea|İtalya|Sedan|Egea’dan önceki aile sedanı
+Doblo|İtalya|Hafif ticari|Esnafın dostu
+Fiorino|İtalya|Hafif ticari|Küçük kargo aracı
+Punto|İtalya|Hatchback|Adı “nokta” demek
+Uno|İtalya|Hatchback|Adı “bir” demek
+Tipo|İtalya|Hatchback|1989 Avrupa’da yılın otomobili
+Tempra|İtalya|Sedan|1990’larda dijital göstergeli aile aracı
+Panda|İtalya|Hatchback|Sevimli hayvan adlı küçük
+Giulia|İtalya|Sedan|Kadın adlı sportif sedan
+Testarossa|İtalya|Spor|Adı “kızıl kafa” demek
+Enzo|İtalya|Hiper otomobil|Adını markanın kurucusundan alır
+F40|İtalya|Hiper otomobil|Markanın 40. yılına özel, kırmızı
+Countach|İtalya|Spor|Makas kapılı 1970’ler posteri
+Diablo|İtalya|Spor|Adı “şeytan” demek
+Murciélago|İtalya|Spor|Adı “yarasa” demek
+Gallardo|İtalya|Spor|2000’lerin V10 motorlu boğası
+Aventador|İtalya|Spor|V12’li, dövüş boğası adlı
+Huracán|İtalya|Spor|Adı “kasırga”yı çağrıştırır
+Urus|İtalya|SUV|Süper spor üreticisinin arazi aracı
+Quattroporte|İtalya|Lüks sedan|Adı “dört kapı” demek
+Zonda|İtalya|Hiper otomobil|Adını bir And rüzgârından alır
+Toros|Fransa|Sedan|Dağ adlı, Bursa yapımı dayanıklı
+Clio|Fransa|Hatchback|Adını ilham perisinden alır
+Megane|Fransa|Hatchback ve sedan|2003’te Avrupa’da yılın otomobili
+Fluence|Fransa|Sedan|Bursa’da üretildi, elektriklisi de vardı
+Symbol|Fransa|Sedan|Clio’nun bagajlısı
+Laguna|Fransa|Orta sınıf|Kart anahtarlı 2000’ler aracı
+Kangoo|Fransa|Hafif ticari|Adı keseli hayvanı andırır
+Twingo|Fransa|Hatchback|Kurbağa gözlü şehir aracı
+Kadjar|Fransa|SUV|Qashqai ile aynı altyapı
+12|Fransa|Sedan|Türkiye’de Toros’un atası
+206|Fransa|Hatchback|1998’in aslan yüzlü küçüğü
+307|Fransa|Hatchback|2002’de Avrupa’da yılın otomobili
+3008|Fransa|SUV|2017’de Avrupa’da yılın otomobili
+Partner|Fransa|Hafif ticari|Adı “ortak” demek
+C3|Fransa|Hatchback|Yuvarlak hatlı, hava yastıklı kapı
+Berlingo|Fransa|Hafif ticari|Partner’in ikizi
+DS|Fransa|Lüks sedan|1955’in hidropnömatik “tanrıça”sı
+2CV|Fransa|Halk arabası|Köylü için yapılan ördek yüzlü
+Chiron|Fransa|Hiper otomobil|1500 beygirlik
+Veyron|Fransa|Hiper otomobil|400 km/s barajını aşan 16 silindirli
+Sandero|Romanya|Hatchback|Uygun fiyatlı küçük
+Duster|Romanya|SUV|Uygun fiyatlı arazi görünümlü
+Logan|Romanya|Sedan|2004’ün bütçe dostu
+Beetle|Almanya|Halk arabası|Kaplumbağa lakaplı
+Golf|Almanya|Hatchback|GTI sürümü efsane
+Polo|Almanya|Hatchback|At üstünde oynanan spor
+Passat|Almanya|Orta sınıf|Makam ve aile aracı
+Jetta|Almanya|Sedan|Golf’ün bagajlısı
+Bora|Almanya|Sedan|Rüzgâr adlı, 1998’in sedanı
+Scirocco|Almanya|Kupe|Çöl rüzgârı adlı
+Tiguan|Almanya|SUV|Adı kaplan ile iguana karışımı
+Touareg|Almanya|SUV|Adını bir Sahra halkından alır
+Transporter|Almanya|Ticari|Minibüsün de panelvanın da babası
+Caddy|Almanya|Hafif ticari|Golf sahasında sopaları taşıyanı andırır
+Amarok|Almanya|Kamyonet|Adı İnuit dilinde “kurt”
+Corsa|Almanya|Hatchback|Küçük şehir aracı, 1982’den beri
+Astra|Almanya|Hatchback ve sedan|Kadett’in yerine geldi
+Vectra|Almanya|Orta sınıf|1990’ların aile sedanı
+Insignia|Almanya|Orta sınıf|2009’da Avrupa’da yılın otomobili
+Kadett|Almanya|Hatchback|Astra’dan önceki halk arabası
+M3|Almanya|Spor sedan|E30 kasası efsane
+M5|Almanya|Spor sedan|Takım elbiseli yarışçı
+X5|Almanya|SUV|1999’un sportif arazi aracı
+i8|Almanya|Spor|Kelebek kapılı hibrit
+Z4|Almanya|Roadster|Üstü açık, iki kişilik
+A3|Almanya|Hatchback|Dört halkalının kompaktı
+A4|Almanya|Sedan|Dört halkalının orta boyu
+Q7|Almanya|SUV|Dört halkalının büyük arazi aracı
+R8|Almanya|Spor|Orta motorlu, Demir Adam’ın aracı
+TT|Almanya|Kupe|Yuvarlak hatlı, adada yapılan yarışın adı
+G Serisi|Almanya|Arazi aracı|1979’dan beri köşeli
+S Serisi|Almanya|Lüks sedan|Devlet başkanlarının makam aracı
+300 SL|Almanya|Spor|1954’ün martı kanat kapılısı
+Vito|Almanya|Ticari|VIP taşımacılığın gözdesi
+Sprinter|Almanya|Ticari|Okul servislerinin yıldızı
+911|Almanya|Spor|Arkadan motorlu, 1964’ten beri aynı siluet
+Cayenne|Almanya|SUV|Acı biber adlı
+Panamera|Almanya|Lüks sedan|Adını bir Meksika yarışından alır
+Taycan|Almanya|Spor sedan|Elektrikli, adı “canlı genç at”
+Macan|Almanya|SUV|Adı Endonezcede “kaplan”
+Fortwo|Almanya|Mikro|İki kişilik, her yere park eder
+601|Doğu Almanya|Halk arabası|Berlin Duvarı’nın simgesi
+Phantom|İngiltere|Ultra lüks|Adı “hayalet” demek
+Continental GT|İngiltere|Lüks kupe|Kıtaları aşmak için
+DB5|İngiltere|Spor|James Bond’un aracı
+Defender|İngiltere|Arazi aracı|Çiftçinin de safarinin de dostu
+Evoque|İngiltere|SUV|Eğimli tavanlı şehirli
+E-Type|İngiltere|Spor|1961’in uzun burunlu güzeli
+F1|İngiltere|Hiper otomobil|Sürücüsü ortada oturur
+Elise|İngiltere|Roadster|Tüy gibi hafif, iki kişilik
+Mustang|ABD|Spor|Yabani at simgeli
+Model T|ABD|Klasik|Yürüyen bantta üretildi
+Focus|ABD|Hatchback|1999’da Avrupa’da yılın otomobili
+Fiesta|ABD|Hatchback|Adı “bayram” demek
+Mondeo|ABD|Orta sınıf|Adı “dünya”dan gelir
+Transit|ABD|Ticari|Kocaeli’de de üretilen iş aracı
+F-150|ABD|Kamyonet|Ülkesinin en çok satan aracı
+Taunus|ABD|Sedan|Türkiye’de 1980’lerin arkadan iterlisi
+Corvette|ABD|Spor|1953’ten beri fiberglas gövdeli
+Camaro|ABD|Spor|Bumblebee bu
+Impala|ABD|Büyük sedan|Supernatural dizisinin siyahı
+Challenger|ABD|Spor|Adı “meydan okuyan” demek
+Charger|ABD|Spor|Dominic Toretto’nun siyahı
+Viper|ABD|Spor|Engerek adlı, V10 motorlu
+Wrangler|ABD|Arazi aracı|Kapıları sökülen arazi klasiği
+H2|ABD|SUV|Askerî araçtan esinlenen dev
+Escalade|ABD|Lüks SUV|Rap kliplerinin vazgeçilmezi
+Model S|ABD|Lüks sedan|2012’nin elektriklisi
+Model 3|ABD|Sedan|Elektrikliyi kitlelere taşıdı
+Model Y|ABD|SUV|2023’te dünyanın en çok satanı
+Cybertruck|ABD|Kamyonet|Paslanmaz çelik, köşeli
+DMC-12|ABD|Spor|Geleceğe Dönüş’ün zaman makinesi
+Corolla|Japonya|Sedan|Sakarya’da üretilen, dünyanın en çok satanı
+Yaris|Japonya|Hatchback|Küçük hibrit şehirli
+Supra|Japonya|Spor|2JZ motorlu efsane
+Hilux|Japonya|Kamyonet|Yıkılmayan araç diye bilinir
+Land Cruiser|Japonya|Arazi aracı|Çölün güvenilir devi
+Prius|Japonya|Hibrit|1997’nin çevrecisi
+C-HR|Japonya|SUV|Sakarya yapımı, gizli arka kapı kollu
+AE86|Japonya|Kupe|Initial D’nin tofu taşıyanı
+Civic|Japonya|Sedan ve hatchback|1972’den beri, gençlerin gözdesi
+Accord|Japonya|Orta sınıf|Civic’in ağabeyi
+CR-V|Japonya|SUV|1990’lardan beri aile SUV’u
+S2000|Japonya|Roadster|9000 devir çeviren
+NSX|Japonya|Spor|Senna’nın geliştirilmesine katkı verdiği
+Micra|Japonya|Hatchback|Küçük ve yuvarlak
+Qashqai|Japonya|SUV|Adını İranlı bir göçebe halktan alır
+Juke|Japonya|SUV|Böcek gözlü küçük
+GT-R|Japonya|Spor|Godzilla lakaplı
+Skyline|Japonya|Spor|Brian O’Conner’ın mavi-gümüşü
+350Z|Japonya|Spor|Tokyo Yarışı’nın drift aracı
+Lancer Evolution|Japonya|Spor sedan|Ralli piyasasında “Evo”
+Pajero|Japonya|Arazi aracı|Dakar Rallisi’nin en çok kazananı
+L200|Japonya|Kamyonet|Yurdumuzun yaygın arazi kasalısı
+Impreza|Japonya|Spor sedan|Altın jantlı mavi rallici
+MX-5|Japonya|Roadster|Dünyanın en çok satan iki kişiliği
+RX-7|Japonya|Spor|Döner pistonlu motor
+Swift|Japonya|Hatchback|Küçük ve çevik
+Vitara|Japonya|SUV|Küçük arazicilerin öncüsü
+Accent|Güney Kore|Sedan|İzmit yapımı, 1990’lar ve 2000’ler
+i20|Güney Kore|Hatchback|İzmit’te üretilen küçük
+Tucson|Güney Kore|SUV|Arizona’da bir şehir adı
+Elantra|Güney Kore|Sedan|Accent’in büyüğü
+Ioniq 5|Güney Kore|Elektrikli|Piksel farlı
+Sportage|Güney Kore|SUV|1993’ten beri aile aracı
+Picanto|Güney Kore|Hatchback|Minik şehirli
+Ceed|Güney Kore|Hatchback|Avrupa için tasarlandı
+Matiz|Güney Kore|Mikro|Yuvarlak farlı 1990’lar küçüğü
+Octavia|Çekya|Orta sınıf|Kocaman bagajlı aile aracı
+Superb|Çekya|Orta sınıf|Kapısında şemsiye saklar
+Fabia|Çekya|Hatchback|Polo’nun kuzeni
+Leon|İspanya|Hatchback|Adı bir İspanyol şehri
+Ibiza|İspanya|Hatchback|Adı bir tatil adası
+XC90|İsveç|SUV|Güvenliğiyle ünlü yedi koltuklu
+Niva|Rusya|Arazi aracı|Küçük, ucuz ve inatçı
+Samara|Rusya|Hatchback|1990’ların uygun fiyatlısı`.trim().split('\n')],
+own:['Kendi listem','parça','listesinde','Bizim mezat',[]]};
+// isim -> özellikler; havuzda yalnız isim kalır
+const INFO={};for(const k in P)P[k][4]=P[k][4].map(l=>{const[n,...x]=l.split('|');INFO[k+n]=x;return n});
+const LAB={fut:['Ülkesi','Mevkisi','Kariyerinden'],efs:['Ülkesi','Mevkisi','Kariyerinden'],mut:['Türü','İpucu'],kad:['Ülkesi','Alanı','Bilinen yönü'],rap:[],thm:[],lol:['Bölgesi','Sınıfı','İpucu'],oto:['Ülkesi','Türü','İpucu'],own:['İpucu']};
+
+const {own:OWN,...REST}=P;for(const k in P)delete P[k];Object.assign(P,REST,{mix:['Karışık','parça','listesinde','Karışık mezat',[]],own:OWN});
+const GEN=Object.keys(REST);
+const ASK={fut:'Bu futbolcu kim?',efs:'Bu futbolcu kim?',kad:'Bu ünlü kim?',rap:'Bu rapçi kim?',thm:'Bu sanatçı kim?',lol:'Bu şampiyon kim?',oto:'Bu hangi model?'};
+const ART={fut:'gs',efs:'gs',mut:'gp',mix:'gp',own:'gp',kad:'gk',rap:'gr',thm:'gb',lol:'gl',oto:'go'};
+// [yazı boyu, fiyat y, TL y]
+const POS={gs:[104,166,194],gp:[83,142,166],gk:[83,142,166],gr:[64,130,152],gb:[64,162,184],gl:[83,142,166],go:[64,146,167]};
+const MODES={
+kl:['Klasik','Sırayla artırın, en yüksek teklifi veren alır.','<path d="M6 26h12M14 4l12 12M17 7l-8 8 6 6 8-8M12 18L4 26"/>'],
+hiz:['Süreli mezat','Her teklif süreyi başa alır. Süre bitince çekiç iner.','<circle cx="16" cy="18" r="11"/><path d="M16 11v7l5 3M12 3h8"/>'],
+zarf:['Kapalı zarf','Herkes gizlice tek teklif yazar. En yüksek zarf alır.','<path d="M3 8h26v18H3zM3 9l13 10L29 9"/>'],
+dus:['Düşen fiyat','Fiyat yukarıdan iner. İlk “Benim!” diyen alır.','<path d="M4 6l9 9 5-5 10 14M28 15v9h-9"/>'],
+bil:['Bilene yarısı','Alan kişi ismi bilirse ödediğinin yarısı geri gelir.','<path d="M11 21a9 9 0 1 1 10 0v3H11zM12 28h8"/>'],
+sur:['Sürpriz değer','Her ismin 1–10 TL gizli değeri var. Sonda en zengin kazanır.','<path d="M4 13h24v15H4zM2 8h28v5H2zM16 8v20M16 8C8 8 9 1 13 3s3 5 3 5 0-3 3-5 5 5-3 5"/>']};
+
+let U={}; // havuzlardan daha önce çekilenler
+const pick=(c,n)=>{const all=P[c][4],seen=U[c]||[],r=shuf(all.filter(x=>!seen.includes(x))).slice(0,n);
+  if(r.length<n){r.push(...shuf(all.filter(x=>!r.includes(x))).slice(0,n-r.length));U[c]=[...r]}else U[c]=[...seen,...r];return r};
+// f: n isim, g kategori, x özellikler, k açık özellikler, open isim açık mı, s 0 bekliyor 1 satıldı 2 kaldı, o alan, c ödenen, v gizli değer
+const item=(line,g)=>{const[a,...b]=line.split('|'),n=a.trim(),t=b.join('|').trim(),x=INFO[g+n]||(t?[t]:[]);
+  return{n,g,x,k:x.length?[Math.random()*x.length|0]:[],open:!x.length,s:0,o:-1,c:0,v:1+(Math.random()*10|0)}};
+const FIRST='İlk teklif 1 TL’den başlar.';
+const fresh=(d,w)=>{const num=d.num;let l;
+  if(d.cat==='own')l=shuf([...d.own]).map(x=>item(x,'own'));
+  else if(d.cat==='mix'){const q={};for(let i=0;i<num;i++){const g=GEN[i%GEN.length];q[g]=(q[g]||0)+1}l=shuf(GEN.flatMap(g=>q[g]?pick(g,q[g]).map(x=>item(x,g)):[]))}
+  else l=pick(d.cat,num).map(x=>item(x,d.cat));
+  const hide=d.mode==='bil'||d.mode==='sur'?'sat':d.hide;
+  return{...d,p:d.p.slice(0,d.n),hide,f:l,w:w||Array(d.n).fill(0),win:null,cur:0,bid:0,lead:-1,rev:0,msg:''}};
+const DEF={mode:'kl',cat:'fut',n:2,p:[1,2,3,4,5,6].map(i=>'Oyuncu '+i),start:20,num:20,limit:0,hide:'sat',sec:10,own:[]};
+let D={...DEF},S=null,H=[],view='lobby',mute=false;
+
+const mine=i=>S.f.filter(f=>f.s===1&&f.o===i);
+const left=i=>S.start-mine(i).reduce((a,f)=>a+f.c,0);
+const full=i=>S.limit>0&&mine(i).length>=S.limit;
+const cap=i=>full(i)?0:left(i);
+const worth=i=>left(i)+mine(i).reduce((a,f)=>a+f.v,0);
+const broke=()=>S.p.every((_,i)=>!cap(i));
+const isOver=()=>!S.rev&&(S.cur<0||broke());
+const shown=f=>S.hide==='no'||f.open||isOver();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,U,D,view,mute,H:H.slice(-20)}))}catch(e){}};
+const unwin=()=>{if(S.win)S.win.forEach(i=>S.w[i]--);S.win=null};
+const act=fn=>{H.push(JSON.stringify(S));if(H.length>80)H.shift();fn();
+  if(S.mode==='sur'&&isOver()&&!S.win){const b=Math.max(...S.p.map((_,i)=>worth(i)));S.win=S.p.map((_,i)=>i).filter(i=>worth(i)===b);S.win.forEach(i=>S.w[i]++);snd('win')}
+  draw();save()};
+const more=()=>S.f.some(f=>f.s===0)&&!broke();
+const next=()=>{S.rev=0;S.bid=0;S.lead=-1;S.msg='';let k=S.f.findIndex((f,i)=>i>S.cur&&f.s===0);if(k<0)k=S.f.findIndex(f=>f.s===0);S.cur=k;run=false;if(!isOver()&&(S.mode==='hiz'||S.mode==='dus'))go()};
+
+// Ses
+let ac;const tone=(f,t,d,type='triangle',v=.25)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(type==='square')o.frequency.exponentialRampToValueAtTime(f/3,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)};
+const snd=k=>{if(mute)return;try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});
+  ({bid:()=>tone(620+S.bid*12,0,.1),sold:()=>{tone(210,0,.12,'square',.3);tone(180,.17,.2,'square',.3)},tick:()=>tone(900,0,.05),no:()=>tone(190,0,.25),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3))})[k]()}catch(e){}};
+
+// Süre: hiz geri sayar, dus fiyatı indirir
+let run=false,rem=0,lastT=0,sec0=0;
+const go=()=>{run=true;lastT=performance.now();if(S.mode==='hiz'){rem=S.sec*1000;sec0=S.sec}else{S.bid=Math.max(...S.p.map((_,i)=>cap(i)));rem=1000}};
+const step=()=>Math.max(1,Math.ceil(S.start/20));
+const paintTime=()=>{const on=S.mode==='hiz'&&!S.rev;$('time').hidden=!on;if(on){$('time').firstChild.style.width=(run?rem/S.sec/10:100)+'%';$('time').className=run&&rem<3100?'low':''}};
+setInterval(()=>{const t=performance.now(),dt=Math.min(400,t-lastT);lastT=t;
+  if(!run||!S||S.rev||view!=='game'||cur!=='mezat'||document.hidden||$('rd').open)return;
+  rem-=dt;
+  if(S.mode==='hiz'){const s=Math.ceil(rem/1000);if(s!==sec0){sec0=s;if(s>0&&s<=3)snd('tick')}
+    if(rem<=0){run=false;S.lead>=0?sale(S.lead,S.bid):noSale()}else paintTime()}
+  else if(S.mode==='dus'&&rem<=0){rem=1000;S.bid-=step();if(S.bid<1){run=false;S.bid=0;noSale()}else{snd('tick');price();R.querySelectorAll('.bids .m').forEach((b,i)=>b.disabled=cap(i)<S.bid)}}},100);
+
+const price=()=>{const g=S.f[S.cur].g,[z,y,yt]=POS[ART[g]],n=$('snum');n.textContent=S.bid;n.setAttribute('font-size',z*(S.bid>999?.56:S.bid>99?.77:1));n.setAttribute('y',y);$('stl').textContent='TL';$('stl').setAttribute('y',yt)};
+const hint=(f,i)=>{const t=f.x[i],L=LAB[f.g]||[];return INFO[f.g+f.n]&&!L.length?t.split('='):[f.x.length===1?'İpucu':L[i]||'İpucu',t]};
+const ICON=m=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z${m?'M17 9l5 6M22 9l-5 6':'M17 9a4 4 0 0 1 0 6M19.500 6a8 8 0 0 1 0 12'}"/></svg>`;
+
+function draw(){
+  $('lobby').hidden=view!=='lobby';$('game').hidden=view==='lobby';
+  if(view==='lobby'){PG.className='page '+(D.cat);return}
+  const foc=R.activeElement?.id,over=isOver(),f=S.f[S.cur],K=P[S.cat],m=S.mode;
+  PG.className='page '+(over||!f?S.cat:f.g);
+  $('ttl').textContent=K[3];const dn=S.f.filter(x=>x.s).length;
+  $('sub').textContent=`${MODES[m][0]}, ${over?dn:Math.min(dn+(S.rev?0:1),S.f.length)}/${S.f.length}`;$('prog').firstChild.style.width=100*dn/S.f.length+'%';
+  $('undo').disabled=!H.length;$('snd').innerHTML=ICON(mute);$('snd').ariaLabel=mute?'Sesi aç':'Sesi kapat';
+  const lab=(x,i)=>shown(x)?esc(x.n):`${i+1}. gizli`;
+  $('pool').innerHTML=S.f.map((x,i)=>`<button id="f${i}" data-f="${i}" ${x.s===1?'disabled':''} class="${x.s===1?'sold':x.s===2?'no':i===S.cur?'on':''}" ${x.s===1?`style="--k:${C[x.o][0]};--t:${C[x.o][1]}"`:''}>${lab(x,i)}${x.s===1?` · ${x.c} TL`:''}</button>`).join('');
+  const on=$('f'+S.cur);if(on)$('pool').scrollLeft=on.offsetLeft-$('pool').offsetLeft-16;
+  $('stage').hidden=over;$('end').hidden=!over;
+  if(!over){
+    const l=S.lead,k=l<0?['#fff','#0d2418']:C[l],vis=shown(f),art=ART[f.g],ball=art==='gs';
+    $('shirt').style.setProperty('--k',k[0]);
+    for(const g of Object.keys(POS))$(g).style.display=g===art?'':'none';$('cut').style.display=f.g==='mut'?'':'none';$('sname').style.display=ball?'':'none';
+    $('name').textContent=vis?f.n:ASK[f.g]||'Bu ne?';
+    $('hints').innerHTML=f.x.map((_,i)=>{const o=vis||f.k.includes(i),[a,b]=hint(f,i);return`<button id="h${i}" data-h="${i}" ${o?'disabled class="opn"':''}><small>${esc(a)}</small><span>${o?esc(b):'Aç'}</span></button>`}).join('');
+    const w=!vis?'?':f.n.trim().split(/\s+/).pop().toLocaleUpperCase('tr');$('sname').textContent=w;$('sname').setAttribute('font-size',Math.min(30,220/w.length));
+    price();for(const i of['sname','snum','stl'])$(i).setAttribute('fill',k[1]);paintTime();
+    const can=l>=0&&S.p.some((_,i)=>i!==l&&cap(i)>S.bid);
+    $('msg').textContent=S.msg||(l>=0?`${S.p[l]} önde: ${S.bid} TL.${can?'':' Başka kimse artıramaz.'}`:m==='zarf'?'Telefon elden ele dolaşacak, teklifler gizli.':m==='dus'?(run?'İlk basan alır!':'Hazır olunca başlatın.'):FIRST);
+    const timed=m==='hiz'||m==='dus';
+    const [a,b,ad,bd]=S.rev===1?[more()?'Sıradaki':'Sonucu gör','']:S.rev===2?['İsmi göster','']:S.rev===3?['Bildi!','Bilemedi']:
+      m==='zarf'?['Zarfları topla','Kimse istemiyor']:timed&&!run?['Başlat','Geç',false,l>=0]:m==='dus'?['Fiyat düşüyor','Geç',true]:['Sattım!','Alan yok, geç',l<0,l>=0];
+    $('sell').textContent=a;$('sell').disabled=!!ad;$('pass').hidden=!b;$('pass').textContent=b;$('pass').disabled=!!bd;
+  }else{
+    const rest=S.f.filter(x=>x.s!==1).length,sur=m==='sur',top=S.f.filter(x=>x.s===1).sort((a,b)=>b.c-a.c)[0];
+    const tag=sur?'div':'button';
+    $('end').innerHTML=`<h2>${S.win?esc(S.win.map(i=>S.p[i]).join(' ve '))+(S.win.length>1?' berabere!':' kazandı!'):'Mezat bitti'}</h2><p>${sur?'Kalan para ile alınanların gizli değeri toplandı.':S.win?'Fikriniz değişirse başka birine basın.':'En iyi listeyi kim kurdu? Kazananın üstüne basın.'}${top?` En pahalı satış: ${esc(top.n)}, ${top.c} TL.`:''}</p>
+    <div id="rank" style="all:unset">${S.p.map((n,i)=>i).sort((a,b)=>sur?worth(b)-worth(a):a-b).map(i=>`<${tag} ${sur?'':`id="w${i}" data-w="${i}"`} class="${S.win?.includes(i)?'win':''}" style="--k:${C[i][0]}"><span><b>${esc(S.p[i])}</b><small>${mine(i).length} ${K[1]}, ${left(i)} TL kaldı, ${S.w[i]} galibiyet</small></span>${sur?`<b>${worth(i)} TL</b>`:''}</${tag}>`).join('')}</div>
+    <nav><button id="replay">Rövanş</button>${rest&&!broke()?'<button id="again">Kalanları yeniden çıkar</button>':''}<button id="lob">Başka oyun seç</button></nav>`;
+  }
+  $('ps').innerHTML=S.p.map((n,i)=>{const my=mine(i),c=cap(i),no=over||S.rev||i===S.lead;
+    const bids=over||m==='zarf'?'':m==='dus'?`<div class="bids"><button class="m" id="b${i}-m" data-p="${i}" data-a="m" ${S.rev||!run||c<S.bid?'disabled':''}>Benim!</button></div>`:
+    `<div class="bids">${[1,2,5].map(a=>`<button id="b${i}-${a}" data-p="${i}" data-a="${a}" aria-label="${esc(n)} ${a} TL artır" ${no||S.bid+a>c?'disabled':''}>+${a}</button>`).join('')}<button class="w" id="b${i}-y" data-p="${i}" data-a="y" ${no||c<=S.bid?'disabled':''}>Kendin yaz</button><button class="w l" id="b${i}-x" data-p="${i}" data-a="x" ${no||c<=S.bid?'disabled':''}>Hepsini bas</button></div>`;
+    return`<article class="pl ${i===S.lead&&!over?'lead':''}" style="--k:${C[i][0]};--t:${C[i][1]}"><header><h3>${esc(n)}</h3><span class="big">${left(i)} TL</span><small>${my.length}${S.limit?'/'+S.limit:''} ${K[1]}${full(i)?', yer doldu':''}${m==='sur'?`, toplam ${worth(i)} TL`:''}</small></header>${bids}
+    <ul>${my.map(x=>{const k=S.f.indexOf(x);return`<li><span>${lab(x,k)}${m==='sur'?`<small>değeri ${x.v} TL</small>`:x.ok?'<small>bildi, yarısı geri</small>':''}</span><b>${x.c} TL</b><button id="d${k}" data-d="${k}" aria-label="${k+1}. satışı iptal et" title="Satışı iptal et">×</button></li>`}).join('')}</ul></article>`}).join('');
+  if(foc&&$(foc)&&R.activeElement!==$(foc))$(foc).focus({preventScroll:true});
+}
+const pop=()=>{const s=$('shirt');s.classList.remove('pop');void s.getBoundingClientRect();s.classList.add('pop')};
+
+// Teklif, satış, geçme
+const raise=(i,v)=>{if(S.rev||i===S.lead||v>cap(i)||v<=S.bid)return;act(()=>{S.bid=v;S.lead=i;S.msg='';if(S.mode==='hiz')go()});snd('bid');pop()};
+const sale=(i,c,note='')=>{act(()=>{const f=S.f[S.cur];run=false;S.lead=i;S.bid=c;f.s=1;f.o=i;f.c=c;f.ok=0;
+  if(S.mode==='bil'&&!f.open){S.rev=2;S.msg=`${S.p[i]} ${c} TL’ye aldı. Sesli söyle: sence bu kim ya da ne?`;return}
+  if(S.hide==='sat')f.open=true;S.rev=1;
+  S.msg=`${shown(f)?f.n:'Gizli isim'}, ${c} TL’ye ${S.p[i]} ${P[S.cat][2]}.${S.mode==='sur'?` Gizli değeri ${f.v} TL!`:''}${note}`});snd('sold');pop()};
+const noSale=()=>{act(()=>{const f=S.f[S.cur];run=false;f.s=2;S.lead=-1;S.bid=0;if(S.hide==='sat')f.open=true;S.rev=1;S.msg=`${shown(f)?f.n:'Gizli isim'} satılmadı.${S.mode==='sur'?` Gizli değeri ${f.v} TL idi.`:''}`});snd('no')};
+$('sell').onclick=()=>{const f=S.f[S.cur];
+  if(S.rev===1)return act(next);
+  if(S.rev===2)return act(()=>{f.open=true;S.rev=3;S.msg=`Doğru cevap: ${f.n}. ${S.p[S.lead]} bildi mi?`});
+  if(S.rev===3){act(()=>{const b=f.c-Math.floor(f.c/2);f.c=Math.floor(f.c/2);f.ok=1;S.rev=1;S.msg=`Bravo ${S.p[S.lead]}! ${b} TL geri geldi.`});return snd('win')}
+  if(S.mode==='zarf')return envelope();
+  if((S.mode==='hiz'||S.mode==='dus')&&!run){go();draw();return snd('tick')}
+  if(S.lead>=0)sale(S.lead,S.bid)};
+$('pass').onclick=()=>{if(S.rev===3)return act(()=>{S.rev=1;S.msg=`Olmadı. ${S.f[S.cur].n}, ${S.bid} TL’ye ${S.p[S.lead]} ${P[S.cat][2]}.`});if(!S.rev&&(S.lead<0||S.mode==='dus'))noSale()};
+$('hints').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(()=>S.f[S.cur].k.push(+b.dataset.h))};
+$('ps').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){const k=+b.dataset.d,x=S.f[k];act(()=>{unwin();const c=x.c;x.s=0;x.o=-1;x.c=0;if(k===S.cur){S.rev=0;S.bid=0;S.lead=-1;run=false}if(S.cur<0)next();S.msg=`Satış iptal edildi, ${c} TL iade.`});return}
+  const i=+b.dataset.p,a=b.dataset.a;
+  if(a==='m'){if(run&&!S.rev&&cap(i)>=S.bid)sale(i,S.bid)}else if(a==='y')ask(i);else raise(i,a==='x'?cap(i):S.bid+ +a)};
+$('pool').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.f===S.cur)return;
+  if(S.rev>1||(S.lead>=0&&!S.rev)){$('msg').textContent='Önce bu satışı bitirin ya da teklifi geri alın.';return}
+  act(()=>{unwin();S.cur=+b.dataset.f;S.f[S.cur].s=0;S.bid=0;S.lead=-1;S.rev=0;S.msg='';run=false})};
+$('undo').onclick=()=>{if(H.length){S=JSON.parse(H.pop());run=false;if(S.mode==='dus'&&!S.rev)S.bid=0;draw();save()}};
+$('snd').onclick=()=>{mute=!mute;draw();save();if(!mute)snd('tick')};
+$('end').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){act(()=>{unwin();S.win=[+b.dataset.w];S.w[S.win[0]]++});snd('win')}
+  else if(b.id==='again')act(()=>{unwin();S.f.forEach(f=>{if(f.s===2)f.s=0});S.cur=-1;next();run=false;S.bid=0});
+  else if(b.id==='replay')act(()=>{S=fresh({...D,...S,own:S.own},S.w);run=false});
+  else openLobby()};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('newf').value.trim();if(!n.split('|')[0].trim())return;act(()=>{unwin();S.f.push(item(n,'own'));if(S.cur<0){next();run=false;S.bid=0}});$('newf').value=''};
+
+// Pencere: elle artırma ve kapalı zarf
+let dlg=null;
+const openD=o=>{dlg=o;$('rt').textContent=o.t;$('rl').hidden=!o.max;$('rs').textContent=o.l||'';$('ri').value='';$('rok').textContent=o.b;check();if(!$('rd').open)$('rd').showModal();(o.max?$('ri'):$('rok')).focus()};
+const check=()=>{const v=$('ri').value,a=Number(v),o=dlg,ok=!o.max||(v!==''&&Number.isInteger(a)&&a>=o.min&&a<=o.max);$('rok').disabled=!ok;
+  $('rm').textContent=!o.max?o.i:ok?o.f(a):v?`${o.min} ile ${o.max} arasında tam sayı yaz.`:o.i;return ok};
+const ask=i=>openD({t:S.p[i],l:'Kaç TL artırıyorsun?',b:'Artır',min:1,max:cap(i)-S.bid,i:`Şu anki teklif ${S.bid} TL. En fazla ${cap(i)-S.bid} TL artırabilirsin.`,f:a=>`Yeni teklif: ${S.bid+a} TL`,ok:a=>{$('rd').close();raise(i,S.bid+a)}});
+const envelope=()=>{const who=S.p.map((_,i)=>i).filter(i=>cap(i)>0),got=[];
+  const turn=()=>{const i=who[got.length];
+    if(i===undefined){$('rd').close();const b=Math.max(...got.map(g=>g[1]));if(!b)return noSale();
+      const t=got.filter(g=>g[1]===b),w=t[Math.random()*t.length|0][0];
+      return sale(w,b,` Zarflar: ${got.map(g=>`${S.p[g[0]]}: ${g[1]||'pas'}`).join(', ')}.${t.length>1?' Beraberlik kurayla çözüldü.':''}`)}
+    openD({t:`Telefonu ${S.p[i]} alsın`,b:'Hazırım',i:'Diğerleri ekrana bakmasın.',ok:()=>openD({t:S.p[i],l:'Gizli teklifin kaç TL?',b:'Zarfı kapat',min:0,max:cap(i),i:`En fazla ${cap(i)} TL. İstemiyorsan 0 yaz.`,f:a=>a?`Zarfa ${a} TL koyuyorsun.`:'Pas geçiyorsun.',ok:a=>{got.push([i,a]);turn()}})})};
+  turn()};
+$('ri').oninput=check;$('rno').onclick=()=>$('rd').close();$('rf').onsubmit=e=>{e.preventDefault();if(check())dlg.ok(Number($('ri').value))};
+
+// Başlangıç ekranı
+const press=(b,on)=>`aria-pressed="${on}"`;
+const lobby=()=>{
+  $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button id="m-${k}" data-m="${k}" ${press(0,D.mode===k)}><svg viewBox="0 0 32 32" aria-hidden="true">${m[2]}</svg><b>${m[0]}</b><span>${m[1]}</span></button>`).join('');
+  $('cats').innerHTML=Object.entries(P).map(([k,c])=>`<button id="c-${k}" data-c="${k}" class="${k}" ${press(0,D.cat===k)}><b>${c[0]}</b><span>${k==='mix'?'Hepsinden biraz':k==='own'?'Kendi isimleriniz':c[4].length+' isim'}</span></button>`).join('');
+  $('cnt').innerHTML=[2,3,4,5,6].map(n=>`<button id="n-${n}" data-n="${n}" ${press(0,D.n===n)}>${n}</button>`).join('');
+  $('names').innerHTML=D.p.slice(0,D.n).map((n,i)=>`<label class="nm" style="--k:${C[i][0]}">${i+1}. oyuncu<input id="p${i}" data-i="${i}" maxlength="16" autocomplete="off" value="${esc(n)}"></label>`).join('');
+  $('listw').hidden=D.cat!=='own';$('numw').hidden=D.cat==='own';$('secw').hidden=D.mode!=='hiz';$('hidew').hidden=D.mode==='bil'||D.mode==='sur';
+  $('money').value=D.start;for(const k of['num','limit','sec','hide'])$(k).value=D[k];$('back').hidden=!S;PG.className='page '+(D.cat)};
+const openLobby=()=>{run=false;if(S)D={...D,mode:S.mode,cat:S.cat,n:S.p.length,p:D.p.map((x,i)=>S.p[i]||x)};view='lobby';$('list').value=D.own.join('\n');$('err').textContent='';lobby();draw();save();PG.scrollTo(0,0)};
+$('menu').onclick=openLobby;
+$('lobby').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{m,c,n}=b.dataset;if(m)D.mode=m;else if(c)D.cat=c;else if(n)D.n=+n;else return;lobby();$(b.id).focus({preventScroll:true});save()});
+$('names').oninput=e=>{D.p[+e.target.dataset.i]=e.target.value;save()};
+$('list').oninput=()=>{D.own=$('list').value.split('\n').map(s=>s.trim()).filter(s=>s.split('|')[0].trim());save()};
+for(const k of['num','limit','sec'])$(k).onchange=()=>{D[k]=+$(k).value;save()};
+$('hide').onchange=()=>{D.hide=$('hide').value;save()};
+$('money').oninput=()=>{const v=Math.floor(+$('money').value);if(v>0)D.start=Math.min(9999,v);save()};
+const clean=()=>D.p=D.p.map((n,i)=>n.trim()||`Oyuncu ${i+1}`);
+$('back').onclick=()=>{clean();if(S.p.length===D.n)S.p=D.p.slice(0,D.n);view='game';draw();save();PG.scrollTo(0,0)};
+$('start').onclick=()=>{clean();if(D.cat==='own'&&D.own.length<2){$('err').textContent='Kendi listenize en az iki isim yazın.';$('list').focus();return}
+  const w=S&&S.w.length===D.n&&S.p.every((n,i)=>n===D.p[i])?[...S.w]:null;if(S)H.push(JSON.stringify(S));S=fresh(D,w);run=false;view='game';draw();save();snd('sold');PG.scrollTo(0,0)};
+
+const boot=d=>{if(!d?.S&&!d?.D)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(d){U=d.U||{};H=d.H||[];mute=!!d.mute;view=d.view||(d.S?'game':'lobby');if(d.D)D={...DEF,...d.D};
+    if(d.S?.f&&d.S.p){S=d.S;
+      if(!S.mode){H=[]; // önceki sürümlerin kaydı
+        const cat=S.cat||'fut';S={num:20,own:[],hide:'sat',...S,cat,mode:'kl',sec:10,w:S.p.map(()=>0),win:null,rev:S.rev?1:0,msg:''};
+        S.f=S.f.map(f=>({...item(f.n,cat),...f,g:INFO[cat+f.n]||cat==='own'?cat:'own',open:f.open??(f.s===1||!INFO[cat+f.n])}));
+        D={...DEF,cat,n:S.p.length,p:DEF.p.map((x,i)=>S.p[i]||x),start:S.start,num:S.num,limit:S.limit||0,hide:S.hide,own:S.own}}}
+    if(!S)view='lobby'}
+  if(S&&S.mode==='dus'&&!S.rev)S.bid=0;
+  $('list').value=D.own.join('\n');lobby();draw();save()};
+boot();
+},
+kelime(){const[R,PG]=mount('kelime');
+
+const $=i=>R.getElementById(i),KEY='farkli-kelime-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const rnd=n=>Math.random()*n|0,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const C=['#ff5a4f','#2f7bff','#17b38a','#ff8a1e','#b45cff','#ff6fb1','#21b6d7','#8a6a4a'];
+// Herkesçe bilinen kelimeler. | alt konuları ayırır: iki kelime hep aynı alt konudan gelir.
+// ; grupları ayırır: aynı gruptakiler (Aslan,Kaplan gibi) asla eşleşmez
+const W={
+'Mekânlar':'Sinema;Lunapark,Park;Hayvanat bahçesi;Müze;Stadyum,Konser alanı;Plaj,Havuz|Market,Pazar,Alışveriş merkezi;Fırın;Berber,Kuaför;Eczane;Banka;Kasap;Oyuncakçı|Okul,Üniversite,Kütüphane;Hastane;Karakol,Hapishane,Mahkeme;Cami|Havaalanı,Otogar,Tren garı;Metro;Otel;Benzinlik;Liman;Lokanta;Kafe,Kahvehane,Pastane;Düğün salonu|Deniz,Göl;Orman;Dağ;Çöl;Köy;Ada;Şelale;Mağara|Mutfak;Banyo;Balkon,Bahçe;Yatak odası;Garaj',
+'Ünlü Türk oyuncular':'Kemal Sunal,Şener Şen;Cem Yılmaz,Ata Demirer,Şahan Gökbakar;Kıvanç Tatlıtuğ,Beren Saat;Burak Özçivit,Fahriye Evcen;Kenan İmirzalıoğlu;Haluk Bilginer;Türkan Şoray;Cüneyt Arkın;Hülya Avşar;Necati Şaşmaz,Oktay Kaynarca;Çağatay Ulusoy,Serenay Sarıkaya;Hande Erçel,Kerem Bürsin;Can Yaman,Demet Özdemir;Yılmaz Erdoğan,Demet Akbağ;Halit Ergenç,Meryem Uzerli,Bergüzar Korel;Tuba Büyüküstün;Aras Bulut İynemli;Ahmet Kural,Murat Cemcir;Hazal Kaya;Engin Akyürek;Gülse Birsel;Afra Saraçoğlu,Mert Ramazan Demir',
+'Futbolcular':'Lionel Messi,Cristiano Ronaldo;Neymar;Kylian Mbappé;Diego Maradona,Pelé;Zinedine Zidane;Ronaldinho;Arda Güler,Kenan Yıldız;Hakan Çalhanoğlu;Mauro Icardi,Victor Osimhen;Alex de Souza;Gheorghe Hagi;Hakan Şükür;Arda Turan;Volkan Demirel;Rüştü Reçber;Ricardo Quaresma;Emre Belözoğlu;Burak Yılmaz;Mesut Özil;Zlatan Ibrahimović;David Beckham;Erling Haaland;Mohamed Salah;Robert Lewandowski;Luka Modrić;Roberto Carlos;Didier Drogba,Wesley Sneijder;Lamine Yamal;Sergen Yalçın;Fernando Muslera;Robin van Persie;Edin Džeko;Sergio Ramos',
+'Şarkıcılar':'Tarkan;Sezen Aksu;Müslüm Gürses,Ferdi Tayfur,Orhan Gencebay;İbrahim Tatlıses;Barış Manço,Cem Karaca;Ajda Pekkan;Zeki Müren,Bülent Ersoy;Neşet Ertaş;Ceza,Sagopa Kajmer;Ezhel,Uzi,Lvbel C5;Hadise,Gülşen;Aleyna Tilki;Ahmet Kaya;Teoman;Mustafa Sandal;Serdar Ortaç;Kenan Doğulu;Yıldız Tilbe;Murat Boz;Demet Akalın;Mahsun Kırmızıgül;Haluk Levent;Ebru Gündeş;Bergen;Volkan Konak',
+'Diziler ve filmler':'Kurtlar Vadisi,Çukur;Avrupa Yakası;Muhteşem Yüzyıl,Diriliş Ertuğrul;Aşk-ı Memnu;Leyla ile Mecnun;Hababam Sınıfı;Recep İvedik;G.O.R.A.;Babam ve Oğlum;Ezel;Çocuklar Duymasın;Arka Sokaklar;Survivor;Kim Milyoner Olmak İster;Titanik;Harry Potter;Yüzüklerin Efendisi;Örümcek Adam;La Casa de Papel;Aslan Kral;Selena;Yalan Dünya;Hızlı ve Öfkeli;Squid Game;Buz Devri;Batman',
+'Şehirler ve ülkeler':'İstanbul;Ankara;İzmir;Antalya,Bodrum;Trabzon,Rize;Gaziantep,Şanlıurfa;Diyarbakır;Konya,Kayseri;Erzurum;Bursa;Edirne;Van;Adana|Paris;Londra;New York;Dubai;Tokyo;Roma;Mekke;Brezilya;Mısır;Rusya;Almanya;Hindistan;Çin;İspanya;Amerika;Japonya',
+'Yiyecek ve içecek':'Lahmacun,Pide;İskender,Döner,Adana kebap;Çiğ köfte;Kokoreç,Midye dolma;Menemen;Mantı;Kuru fasulye;Mercimek çorbası;Yaprak sarma;Pizza;Hamburger;Makarna;Pilav;Simit;Balık|Baklava,Künefe;Dondurma;Çikolata;Pamuk şeker;Bal;Sütlaç;Pasta;Lokum|Ayran;Türk kahvesi,Çay;Kola;Limonata;Süt;Şalgam|Karpuz,Kavun;Muz;Çilek;Elma,Armut;Limon;Üzüm;Domates;Patates',
+'Hayvanlar':'Kedi;Köpek,Kurt;Aslan,Kaplan;Fil;Zürafa;Penguen;Yılan;Kaplumbağa;At,Eşek;İnek;Tavuk,Horoz;Arı;Örümcek;Köpek balığı;Yunus,Balina;Maymun;Papağan;Kartal;Deve;Ayı,Panda;Kanguru;Timsah;Yarasa;Ahtapot;Sivrisinek;Kelebek;Tilki;Tavşan;Karınca;Kurbağa;Koyun,Keçi',
+'Eşyalar':'Telefon,Bilgisayar;Şemsiye;Ayna;Çamaşır makinesi;Yastık;Çekiç;Gözlük;Bıçak;Kumanda;Bavul;Mangal;Saat;Merdiven;Diş fırçası;Ütü;Bisiklet;Gitar;Top;Tava;Mum;Klima;Koltuk;Anahtar;Cüzdan;Çaydanlık;Halı;Süpürge;Buzdolabı;Televizyon;Makas;Kalem',
+'Meslekler':'Doktor,Hemşire;Öğretmen;Polis,Asker;Pilot;Aşçı,Garson;Avukat;Berber;Kasap;Taksici;İtfaiyeci;Çiftçi;Ressam;Futbolcu;Palyaço;Astronot;Balıkçı;İmam;Hakem;Terzi;Kapıcı;Emlakçı;Diş hekimi;Çoban;Tamirci;Kuyumcu;Şarkıcı;Youtuber'};
+const CAT=Object.keys(W),G={},KISI=['Ünlü Türk oyuncular','Futbolcular','Şarkıcılar'];for(const k of CAT)G[k]=W[k].split('|').map(t=>t.split(';').map(x=>x.split(',')));
+const DEF={n:4,p:[1,2,3,4,5,6,7,8].map(i=>'Oyuncu '+i),cat:'Karışık',laps:1,sec:15,pts:Array(8).fill(0),turn:0,st:'home',used:[]};
+let left=15,run=false,lt=0,ac;
+const beep=(f,d)=>{try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const reset=go=>{left=S.sec;run=!!go&&S.sec>0;lt=performance.now()};
+const paint=()=>{const t=$('clock');if(!t)return;const n=Math.ceil(left);t.className=left<=0?'out':run&&n<=5?'low':'';t.querySelector('b').textContent=left<=0?'Süre doldu!':n;t.querySelector('i').style.width=100*left/S.sec+'%'};
+let S={...DEF},open=false,pickd=-1,peek=-1;
+setInterval(()=>{const t=performance.now(),d=Math.min(1,(t-lt)/1000);lt=t;if(!run||S.st!=='talk'||peek>=0||cur!=='kelime'||document.hidden)return;
+  const p=Math.ceil(left);left=Math.max(0,left-d);const n=Math.ceil(left);if(n!==p&&n>0&&n<=3)beep(700,.1);if(!left){run=false;beep(330,.7)}paint()},100);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const deal=()=>{const k=S.cat==='Karışık'?CAT.filter(c=>c!==S.k||CAT.length<2)[rnd(CAT.length-(CAT.includes(S.k)?1:0))]:S.cat;S.k=k;
+  // önce çıkmamış kelimeler; hiçbir alt konuda iki grup kalmayınca konu baştan. Büyük alt konu daha sık çıkar
+  const free=()=>G[k].map(t=>t.map(g=>g.filter(w=>!S.used.includes(k+w))).filter(g=>g.length)).filter(t=>t.length>1);let f=free();
+  if(!f.length){S.used=S.used.filter(u=>!u.startsWith(k));f=free()}
+  const pool=f.flatMap(t=>t.map(()=>t)),l=pool[rnd(pool.length)];
+  const[a,b]=shuf([...l]).slice(0,2).map(g=>g[rnd(g.length)]);S.used.push(k+a,k+b);
+  S.odd=rnd(S.n);S.w=[...Array(S.n)].map((_,i)=>i===S.odd?b:a);S.turn++;S.i=0;S.first=rnd(S.n);S.said=0;S.v=Array(S.n).fill(-1);S.st='deal';S.more=0;S.gave=false;S.g='';S.ok=false;open=false};
+// Tahmin karşılaştırma: büyük-küçük harf, boşluk, Türkçe harf farkı ve uzun kelimede tek harf hatası önemsiz
+const norm=t=>t.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[^a-z0-9]/g,'');
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+const common=()=>S.w[(S.odd+1)%S.n];
+const right=g=>{const a=norm(g),b=norm(common());const ok=t=>a===t||(t.length>=5&&dist(a,t)<=1),last=KISI.includes(S.k)?norm(common().split(' ').pop()):'';return!!a&&a!==norm(S.w[S.odd])&&(ok(b)||(last.length>3&&ok(last)))};
+const give=(ok,k=1)=>{for(let i=0;i<S.n;i++)if(ok?i===S.odd:i!==S.odd)S.pts[i]+=k*(ok?2:1)};
+const SKIP=-2; // “Oylamayı geç” oyu
+const at=k=>(S.first+k)%S.n;
+const tally=()=>{const c=Array(S.n).fill(0);S.v.forEach(v=>v>=0&&c[v]++);return c};
+const verdict=()=>{const c=tally(),m=Math.max(...c),t=c.map((x,i)=>x===m?i:-1).filter(i=>i>=0);const g=S.v.filter(v=>v===SKIP).length;return{c,m,g,skip:g>0&&g>=m,out:t.length===1?t[0]:-1}};
+
+// Karakter: gövde ortak, tepesi oyuncuya göre değişir
+const HAT=['<path d="M42 26Q50 2 58 26" />','<path d="M28 30L22 8L42 22M72 30L78 8L58 22"/>','<path d="M50 24V8"/><circle cx="50" cy="7" r="5"/>','<path d="M26 28Q50 -8 74 28Z"/>','<path d="M34 26Q26 4 42 12Q50 -2 58 12Q74 4 66 26Z"/>','<circle cx="26" cy="24" r="11"/><circle cx="74" cy="24" r="11"/>','<path d="M30 26L36 6L50 20L64 6L70 26Z"/>','<path d="M36 24V10H64V24M26 25H74"/>'];
+const face=(i,m='open',cls='',col)=>`<svg class="${cls}" viewBox="0 0 100 104" aria-hidden="true"><g fill="${col||C[i]}" stroke="#1d1633" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${HAT[i]}<ellipse cx="33" cy="96" rx="12" ry="6"/><ellipse cx="67" cy="96" rx="12" ry="6"/><path d="M50 22C74 22 78 38 84 56C92 80 78 94 50 94C22 94 8 80 16 56C22 38 26 22 50 22Z"/></g><path d="M72 36Q78 48 81 62" stroke="#fff6" stroke-width="5" fill="none" stroke-linecap="round"/>${m==='shut'?'<path d="M28 52Q35 59 42 52M58 52Q65 59 72 52" stroke="#1d1633" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 72H56" stroke="#1d1633" stroke-width="4" stroke-linecap="round"/>':`<g fill="#fff" stroke="#1d1633" stroke-width="3"><circle cx="35" cy="52" r="10"/><circle cx="65" cy="52" r="10"/></g><g fill="#1d1633"><circle cx="${m==='side'?40:36}" cy="53" r="5"/><circle cx="${m==='side'?70:64}" cy="53" r="5"/></g>${m==='side'?'<path d="M42 75Q50 70 58 75" stroke="#1d1633" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M38 70Q50 86 62 70Z" fill="#1d1633"/>'}`}</svg>`;
+const P=i=>esc(S.p[i]);
+const pass=(i,btn,why)=>`<div class="sp"></div><div class="mid"><h1>Telefonu ${P(i)} alsın</h1><p>${why}</p></div>${face(i,'shut','big')}<div class="sp"></div><button class="go" id="open">${btn}</button>`;
+const head=t=>`<div class="top"><b>${t}</b><button id="quit">Oyundan çık</button></div>`;
+
+const V={
+home:()=>`<div class="mid"><h1>Farklı Kelime</h1><p>Herkeste aynı kelime var, birinde başka. Kim olduğunu bulun.</p></div>
+<svg viewBox="0 0 340 112" aria-hidden="true">${[0,1,2,3].map(i=>`<svg x="${i*84+2}" y="4" width="84" height="104">${face(i,i===2?'side':'open','',i===2?C[2]:C[0]).replace('<svg class=""','<svg')}</svg>`).join('')}</svg>
+<div class="panel"><label>Kaç kişisiniz?</label><div class="seg" role="group" aria-label="Kişi sayısı">${[3,4,5,6,7,8].map(n=>`<button data-n="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div>
+<div class="two" style="margin-top:12px">${S.p.slice(0,S.n).map((n,i)=>`<div class="nm">${face(i)}<input id="p${i}" data-i="${i}" maxlength="14" autocomplete="off" aria-label="${i+1}. oyuncunun adı" value="${esc(n)}"></div>`).join('')}</div>
+<div class="two" style="margin-top:12px"><label>Kelimeler<select id="cat">${['Karışık',...CAT].map(k=>`<option ${k===S.cat?'selected':''}>${k}</option>`).join('')}</select></label>
+<label>Kişi başı söz<select id="laps">${[1,2,3].map(k=>`<option value="${k}" ${k===S.laps?'selected':''}>${k} söz</option>`).join('')}</select></label>
+<label>Söz süresi<select id="sec">${[10,15,20,30,0].map(k=>`<option value="${k}" ${k===S.sec?'selected':''}>${k?k+' saniye':'Süresiz'}</option>`).join('')}</select></label></div></div>
+<button class="go" id="start">Kelimeleri dağıt</button>${S.pts.some(x=>x)?'<button id="zero">Puanları sıfırla</button>':''}`,
+deal:()=>open?`<div class="sp"></div><div class="mid"><p>${P(S.i)}, senin kelimen</p><p class="word">${esc(S.w[S.i])}</p></div>${face(S.i,'open','big')}<p class="mid">Kelimeyi söyleme. Seninki farklı olan da olabilir!</p><div class="sp"></div><button class="go" id="hide">Gizle ve devam et</button>`
+  :pass(S.i,'Kelimemi göster','Diğerleri ekrana bakmasın.'),
+talk:()=>{const k=S.said%S.n,lap=(S.said/S.n|0)+1,cur=at(k);if(peek>=0)return open?`<div class="sp"></div><div class="mid"><p>${P(peek)}, senin kelimen</p><p class="word">${esc(S.w[peek])}</p></div>${face(peek,'open','big')}<div class="sp"></div><button class="go" id="unpeek">Gizle</button>`:pass(peek,'Kelimemi göster','Diğerleri ekrana bakmasın.')+'<button id="unpeek">Vazgeç</button>';
+  return head(S.more?`Ek söz turu ${S.more}${S.laps>1?`, ${lap}/${S.laps}`:''}`:S.laps>1?`Söz turu ${lap}/${S.laps}`:'Söz turu')+`<div class="mid">${face(cur,'open','med')}<h1>Sıra: ${P(cur)}</h1><p>Kelimenle ilgili tek bir söz söyle. Kelimenin kendisini söyleme!</p></div>
+  ${S.sec?'<div id="clock" role="timer" aria-live="off"><b></b><div><i></i></div></div>':''}
+  <div class="list">${[...Array(S.n)].map((_,j)=>{const i=at(j);return`<div class="${j===k?'on':j<k?'done':''}">${face(i,j<k?'shut':'open')}<span><b>${P(i)}</b></span><small>${j<k?'söyledi':j===k?'söylüyor':'bekliyor'}</small></div>`}).join('')}</div>
+  ${S.sec&&!run&&left===S.sec?'<button class="go" id="tick">Süreyi başlat</button>':''}<button class="${S.sec&&!run&&left===S.sec?'':'go'}" id="said">${S.said+1===S.laps*S.n?'Söyledi, oylamaya geç':'Söyledi, sıradaki'}</button><div class="two"><button id="undo" ${S.said?'':'disabled'}>Bir geri</button><button id="forgot">${P(cur)} unuttu</button></div>`},
+vote:()=>open?`<div class="mid"><p>${P(S.i)}, oyun gizli</p><h1>Sence kim farklı?</h1></div><div class="list">${S.p.slice(0,S.n).map((_,i)=>i===S.i?'':`<button data-v="${i}" class="${pickd===i?'on':''}" aria-pressed="${pickd===i}">${face(i,'side')}<span><b>${P(i)}</b></span></button>`).join('')}<button data-v="${SKIP}" class="skip ${pickd===SKIP?'on':''}" aria-pressed="${pickd===SKIP}"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M9 11L22 23L9 35M24 11L37 23L24 35" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Oylamayı geç</b><small>Henüz emin değilim</small></span></button></div><div class="sp"></div><button class="go" id="cast" ${pickd===-1?'disabled':''}>Oyumu ver ve gizle</button>`
+  :pass(S.i,'Oy ver','Oylama gizli, diğerleri ekrana bakmasın.'),
+ready:()=>`<div class="sp"></div><div class="mid"><h1>Oylar tamam</h1><p>Telefonu ortaya koyun, sonuca birlikte bakın.</p></div><svg viewBox="0 0 340 112" aria-hidden="true">${[0,1,2,3].map(i=>i<S.n?`<svg x="${i*84+2}" y="4" width="84" height="104">${face(i,'side')}</svg>`:'').join('')}</svg><div class="sp"></div><button class="go" id="show">Sonucu göster</button>`,
+skipped:()=>{const{c,g}=verdict(),ord=S.p.slice(0,S.n).map((_,i)=>i).sort((a,b)=>c[b]-c[a]),row=(ic,n,v,on)=>`<div class="${on?'on':''}">${ic}<span><b>${n}</b><small>${v} oy</small><div class="bar"><i style="width:${v/S.n*100}%"></i></div></span></div>`;
+  return head('Oylama sonucu')+`<div class="mid"><h1>Oylama geçildi</h1><p>Kimse seçilmedi, puan yok. Kelimeler aynı kalıyor.</p></div>
+  <div class="list">${row('','Oylamayı geç',g,true)}${ord.map(i=>row(face(i),P(i),c[i])).join('')}</div><div class="sp"></div>
+  <button class="go" id="more">Bir söz turu daha</button><button id="give">Turu bitir, farklı kişiyi göster</button>`},
+guess:()=>head(`${S.turn}. tur`)+`<div class="mid"><h1>${P(S.odd)} yakalandı!</h1>${face(S.odd,'side','med')}<p>Son bir şansın var. Diğerlerinin kelimesini bilirsen turu sen kazanırsın.</p></div>
+  <div class="panel mid"><p class="sm">Senin kelimen</p><h2>${esc(S.w[S.odd])}</h2></div>
+  <form id="gf"><label>Sence diğerlerinin kelimesi ne?<input id="g" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" style="font-size:24px;min-height:60px;margin-top:6px;text-align:center" value="${esc(S.g||'')}"></label></form>
+  <p id="gm" class="mid" role="alert"></p><div class="sp"></div><button class="go" id="try">Tahminimi söyle</button><button id="dunno">Bilmiyorum</button>`,
+end:()=>{const{c,m,out,g}=verdict(),caught=out===S.odd&&!S.gave,win=caught&&!S.ok,same=common(),ord=S.p.slice(0,S.n).map((_,i)=>i).sort((a,b)=>c[b]-c[a]);
+  return head(`${S.turn}. tur`)+`<div class="mid"><h1>${S.gave?'Tur bitti':caught&&S.ok?'Kelimeyi bildi!':win?'Yakalandı!':'Kandırdı!'}</h1>${face(S.odd,win?'side':'open','med')}<h2>Farklı kişi: ${P(S.odd)}</h2><p>${S.gave?'Oylama geçildi, bu turda kimse puan almadı.':caught?`${S.g?`Tahmini: “${esc(S.g)}”. `:'Tahmin yapmadı. '}${S.ok?'Yakalandı ama kelimeyi bildi, turu kazandı: 2 puan.':'Kelimeyi bilemedi, diğer herkes 1 puan kazandı.'}`:out<0?'Oylar eşit çıktı, farklı kişi kurtuldu ve 2 puan kazandı.':`En çok oyu ${P(out)} aldı. Farklı kişi 2 puan kazandı.`}</p></div>
+  <div class="two mid"><div class="panel"><p class="sm">Ondaki kelime</p><h2>${esc(S.w[S.odd])}</h2></div><div class="panel"><p class="sm">Herkesin kelimesi</p><h2>${esc(same)}</h2></div></div>
+  <div class="list">${ord.map(i=>`<div class="${i===S.odd?'on':''}">${face(i)}<span><b>${P(i)}</b><small>${c[i]} oy</small><div class="bar"><i style="width:${c[i]/S.n*100}%"></i></div></span><b>${S.pts[i]} puan</b></div>`).join('')}</div>${g?`<p class="mid">Oylamayı geç: ${g} oy</p>`:''}
+  <button class="go" id="again">Yeni tur</button>${caught&&S.g?`<button id="flip">${S.ok?'Tahmini yanlış sayalım':'Tahmini doğru sayalım'}</button>`:''}<button id="home">Ayarlara dön</button>`}};
+const draw=()=>{const st=S.st,i=st==='deal'||st==='vote'?S.i:st==='talk'&&peek>=0?peek:-1;
+  PG.style.background=i>=0?C[i]:st==='end'||st==='guess'?C[S.odd]:'';const f=R.activeElement?.id;$('app').innerHTML=V[st]();paint();if(f&&$(f))$(f).focus({preventScroll:true})};
+const go=fn=>{fn();draw();save();PG.scrollTo(0,0)};
+const names=()=>S.p=S.p.map((n,i)=>n.trim()||`Oyuncu ${i+1}`);
+const A={
+start:()=>{names();S.turn=0;deal()},again:deal,home:()=>{S.st='home'},quit:()=>{S.st='home';open=false;peek=-1},zero:()=>{S.pts=Array(8).fill(0)},
+open:()=>{open=true;pickd=-1},hide:()=>{open=false;if(++S.i>=S.n){S.i=0;S.st='talk';reset()}},
+tick:()=>{reset(true);beep(700,.1)},said:()=>{reset(true);if(++S.said>=S.laps*S.n){S.i=0;open=false;S.st='vote'}},undo:()=>{S.said--;reset(true)},forgot:()=>{peek=at(S.said%S.n);open=false},unpeek:()=>{peek=-1;open=false},
+cast:()=>{S.v[S.i]=pickd;pickd=-1;open=false;if(++S.i>=S.n)S.st='ready'},
+more:()=>{S.more++;S.first=at(1);S.said=0;S.i=0;S.v=Array(S.n).fill(-1);open=false;S.st='talk';reset()},give:()=>{S.gave=true;S.st='end'},
+show:()=>{if(verdict().skip){S.st='skipped';return}if(verdict().out===S.odd){S.g='';S.st='guess';return}give(true);S.st='end'},
+try:()=>{const v=$('g').value.trim();if(!v)return;S.g=v;S.ok=right(v);give(S.ok);S.st='end'},
+dunno:()=>{S.g='';S.ok=false;give(false);S.st='end'},
+flip:()=>{give(S.ok,-1);S.ok=!S.ok;give(S.ok)}};
+$('app').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.n){S.n=+b.dataset.n;draw();save()}else if(b.dataset.v){pickd=+b.dataset.v;draw()}else if(b.id==='try'&&!$('g').value.trim()){$('gm').textContent='Önce tahminini yaz.';$('g').focus()}else if(A[b.id])go(A[b.id])};
+$('app').onsubmit=e=>{e.preventDefault();$('try').click()};
+$('app').oninput=e=>{const t=e.target;if(t.dataset.i)S.p[+t.dataset.i]=t.value;else if(t.id==='g')S.g=t.value;else if(t.id==='cat')S.cat=t.value;else if(t.id==='laps')S.laps=+t.value;else if(t.id==='sec')S.sec=+t.value;save()};
+const boot=d=>{if(!d?.st)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d?.st&&V[d.st])S={...DEF,...d};if(S.cat!=='Karışık'&&!CAT.includes(S.cat))S.cat='Karışık';reset();draw()};
+boot();
+}};
+const show=t=>{cur=t;for(const x of T){const on=x===t;byId('v-'+x).className=on?'v on':'v';byId('v-'+x).inert=!on;byId('t-'+x).setAttribute('aria-selected',on);byId('t-'+x).tabIndex=on?0:-1}
+  if(START[t]){const f=START[t];START[t]=null;f()}
+  try{localStorage.setItem(TAB,t)}catch(e){}};
+for(const x of T)byId('t-'+x).onclick=()=>show(x);
+document.querySelector('nav').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const n=T[1-T.indexOf(cur)];show(n);byId('t-'+n).focus()}};
+let s;try{s=localStorage.getItem(TAB)}catch(e){}show(T.includes(s)?s:'mezat');
+})()</script></body></html>
