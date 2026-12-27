@@ -15,10 +15,10 @@ main{position:relative;flex:1;min-height:0}
 .v{position:absolute;inset:0;contain:layout;visibility:hidden}
 .v.on{visibility:visible}
 nav{display:flex;justify-content:center;background:#fff;border-top:1px solid #1d163322;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:260px;min-height:62px;border:0;background:none;color:#1d163399;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav button,nav a{text-decoration:none;flex:1;max-width:260px;min-height:62px;border:0;background:none;color:#1d163399;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-selected=true]{color:#1d1633}nav [aria-selected=true] .f{fill:var(--c)}
-nav button:focus-visible{outline:3px solid #1d1633;outline-offset:-4px;border-radius:12px}
+nav button:focus-visible,nav a:focus-visible{outline:3px solid #1d1633;outline-offset:-4px;border-radius:12px}
 </style></head><body>
 <main>
 <div class="v" id="v-mezat" role="tabpanel" aria-labelledby="t-mezat"></div>
@@ -27,6 +27,7 @@ nav button:focus-visible{outline:3px solid #1d1633;outline-offset:-4px;border-ra
 <nav role="tablist" aria-label="Oyunlar">
 <button role="tab" id="t-mezat" data-t="mezat" aria-controls="v-mezat" style="--c:#ffcb1f"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-40 16 13)"><path class="f" d="M8 7h15v9H8z"/><path d="M6 5v13M25 5v13M15.500 16v14"/></g><path d="M4 28h13"/></svg>Mezat</button>
 <button role="tab" id="t-kelime" data-t="kelime" aria-controls="v-kelime" style="--c:#17b38a"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="f" d="M16 7c7 0 8 5 10 10 2 7-2 10-10 10S4 24 6 17c2-5 3-10 10-10z"/><path d="M16 7V4M12 15v1.500M20 15v1.500M12.500 21q3.500-2 7 0"/></svg>Farklı Kelime</button>
+<a href="cevrimici.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c5 4 5 20 0 24M16 4c-5 4-5 20 0 24"/></svg>Çevrim içi</a>
 </nav>
 <template id="x-mezat"><style>
 :host{color-scheme:light;--g1:#12663a;--g2:#0f5b33;--ink:#0d2418;--hot:#ffe14a}
